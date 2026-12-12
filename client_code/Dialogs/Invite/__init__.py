@@ -1,5 +1,6 @@
 from anvil import *
 from anvil.js import window
+from ... import state
 
 from ._anvil_designer import InviteTemplate
 
@@ -14,8 +15,10 @@ class Invite(InviteTemplate):
 
     @handle("copy_button", "click")
     def copy_button_click(self, **event_args):
-        window.HR.copy(self.link_box.text)
-        self.copied.visible = True
+        if window.HR.copy(self.link_box.text):
+            self.copied.visible = True
+        else:
+            state.toast("Couldn't copy. Select the link and copy it instead.", "error")
 
     @handle("close_button", "click")
     def close_button_click(self, **event_args):

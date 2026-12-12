@@ -225,17 +225,20 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
     return true;
   };
+  /* Resolves true when the text reached the clipboard, false when the browser refused (Anvil awaits the promise). */
   HR.copy = function (text) {
     function fallback() {  // no clipboard permission (unfocused page, old browser): copy through a hidden field
-      var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', '');
+      var t = document.createElement('textarea'), ok = false; t.value = text; t.setAttribute('readonly', '');
       t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
-      try { document.execCommand('copy'); } catch (e) {}
+      try { ok = !!document.execCommand('copy'); } catch (e) { ok = false; }
       t.remove();
+      return ok;
     }
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(fallback);
-      else fallback();
-      return true;
-    } catch (e) { fallback(); return false; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
+      }
+      return Promise.resolve(fallback());
+    } catch (e) { return Promise.resolve(fallback()); }
   };
 })();

@@ -203,7 +203,7 @@ def save_review(review_id, answers, rating, submit=False):
     try:
         rating = max(0, min(5, int(rating or 0)))
     except (TypeError, ValueError):
-        rating = 0
+        return C.fail("The rating is a number from 0 to 5.")
     if submit:
         if rating < 1:
             return C.fail("Choose an overall rating before you submit.")
