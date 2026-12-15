@@ -1379,7 +1379,7 @@ metadata:
 name: HR Platform
 native_deps:
   head_html: |
-    <script src="_/theme/legal-kit.js?v=6d3414c91a"></script>
+    <script src="_/theme/legal-kit.js?v=ac95f01809"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/hrplatform.json and run seo.py, not here) -->
     <link rel="canonical" href="https://hr-platform.anvil.app/">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
