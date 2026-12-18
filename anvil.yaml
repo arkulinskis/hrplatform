@@ -1372,10 +1372,9 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: Employee records, org chart, time off, hiring with a careers page, onboarding, reviews, eNPS and HR reports
-    in one private workspace for small companies.
-  logo_img: asset:icon-512.png
-  title: 'HR Platform: HR software for small teams'
+  description: "Employee records, org chart, time off, hiring with a careers page, onboarding, reviews, eNPS and HR reports in one private workspace for small companies."
+  logo_img: "asset:icon-512.png"
+  title: "HR Platform: HR software for small teams"
 name: HR Platform
 native_deps:
   head_html: |
