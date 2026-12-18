@@ -6,7 +6,7 @@
 around them with an offset instead of whole files.
 
 **What it is:** Employee records, org chart, time off, hiring with a careers page, onboarding, reviews, eNPS and HR reports in one private workspace for small companies.
-**Live:** https://hr-platform.anvil.app · **Repo:** github.com/arkulinskis/hrplatform · **Layout:** native Anvil Forms · **Deploy:** master
+**Live:** https://hr.arvioffice.com · **Repo:** github.com/arkulinskis/hrplatform · **Layout:** native Anvil Forms · **Deploy:** master
 **Guide** (workflow, design rules, product knowledge): `.claude/skills/hrplatform/SKILL.md`
 
 ## How to change it
