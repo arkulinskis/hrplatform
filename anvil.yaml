@@ -1416,8 +1416,8 @@ native_deps:
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
-    <link id="ui-favicon" rel="icon" type="image/svg+xml" href="_/theme/icon.svg?v=364337bb59">
-    <link rel="apple-touch-icon" href="_/theme/icon-180.png?v=4a8c48cb54">
+    <link id="ui-favicon" rel="icon" type="image/svg+xml" href="_/theme/icon.svg?v=f7a67e4316">
+    <link rel="apple-touch-icon" href="_/theme/icon-180.png?v=82d518d64b">
     <script>
     /* Keep our tab icon: Anvil adds its own <link rel="icon">, so drop any other icon link. */
     (function () {
@@ -1435,13 +1435,13 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="nzks26e" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=397057d0f3">
-    <link rel="stylesheet" href="_/theme/app.css?v=48a38cddc4">
+    <link rel="stylesheet" href="_/theme/app.css?v=89d7e2c7b1">
     <script src="_/theme/app-kit.js?v=9bf796fb6e"></script>
     <link rel="stylesheet" href="_/theme/hr.css?v=519ef3a74b">
     <link rel="stylesheet" href="_/theme/hr-time.css?v=12a08a5bdd">
     <link rel="stylesheet" href="_/theme/hr-hiring.css?v=405331a7b0">
     <link rel="stylesheet" href="_/theme/hr-perf.css?v=eb51820895">
-    <script src="_/theme/hr-engines.js?v=ebfeefeb58"></script>
+    <script src="_/theme/hr-engines.js?v=37af9c9a09"></script>
 package_name: HR_Platform
 runtime_options:
   client_version: '3'
