@@ -20,7 +20,9 @@ SAMPLE = {"company": "Larkspur Studio", "nodes": [
 
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
-YT_VIDEO = "C9M-e-trEo0"
+YT_VIDEO = "MbQhTMMJ4Uo"
+# The step-by-step how-to video (APP_MAKER/youtube/watch_both.py), the second frame in the Watch section.
+YT_HOWTO = "Z7Noj3Y56Pc"
 
 
 class Landing(LandingTemplate):
@@ -30,6 +32,7 @@ class Landing(LandingTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.dom_nodes["yt_cover"].addEventListener("click", self._play)
+        self.dom_nodes["yt_cover_howto"].addEventListener("click", self._play_howto)
         me = state.me()
         self.guest_cta.visible = not me
         self.member_cta.visible = bool(me)
@@ -42,4 +45,12 @@ class Landing(LandingTemplate):
         self.dom_nodes["yt_frame"].innerHTML = (
             '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_VIDEO + '?autoplay=1&rel=0&playsinline=1" '
             'title="HR Platform video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
+            'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
+
+
+    def _play_howto(self, event):
+        """Swap the how-to video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this click."""
+        self.dom_nodes["yt_frame_howto"].innerHTML = (
+            '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_HOWTO + '?autoplay=1&rel=0&playsinline=1" '
+            'title="HR Platform how-to video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
             'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
