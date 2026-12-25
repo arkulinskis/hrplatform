@@ -122,6 +122,17 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
   (rendered, desktop + phone, inside ui_test.py; add new pages to its PUBLIC/MEMBER). Deliberate exceptions:
   `design-ok: <rule>` comment on the line.
 
+## New Dawn round (2026-12-25, branch new-dawn)
+- The live look is Material 3 (tokens `--m-*`, `--c-*` in app.css); "Calm ledger" above is history. Open pages: `hr-nd.css`
+  (loaded last) unboxes home, reports, landing. One solid surface per screen, the rest flows.
+- `server_code/AsOf.py`: `Timeline(company)` rebuilds any day from `job_changes`. Every job or pay edit MUST log its change, or
+  past reports are wrong. `Workspace.settle(company)` moves onboarding to active and past-last-day to terminated.
+- `server_code/Leave.py` `balances()`: allowance (part year) + carried + adjusted - used. Table `leave_adjustments`.
+- 3D: `theme/assets/hr-nd.js` `HR.model` (Components/OrgModel). Draws only while something moves. Phones over 18 people: two steps.
+- Planning pack: server `pack_locked("...")` when `not pack_unlocked(cx)`; client `pack.call(...)` opens the offer on that reply.
+  Never gate exports of a company's own data, privacy or the anonymous pulse.
+- Site admins count as unlocked: test the offer with an ordinary account.
+
 ## Recipes
 
 - **New table or column:** `db_schema` in anvil.yaml (same shape as the existing tables, `client: none`), then add it

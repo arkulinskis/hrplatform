@@ -21,7 +21,7 @@ CAST = [
     ("y", "Yuki Tanaka", 3, "Engineering", 2, 3, {2: ("Backend Engineer", "b"), 3: ("Backend Engineer", "e")}),
     ("j", "Jonah Reyes", 4, "Engineering", 3, 3, {3: ("Backend Engineer", "e")}),
     ("n", "Hana Novak", 1, "Design", 3, 3, {3: ("Brand Designer", "f")}),
-    ("r", "\u00c9mile Gagnon", 2, "Design", 3, 3, {3: ("Product Designer", "f")}),
+    ("r", "\u00c9mile Gagnon", 2, "Design", 2, 3, {2: ("Product Designer", "f")}),
 ]
 
 

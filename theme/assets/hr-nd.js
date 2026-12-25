@@ -15,7 +15,7 @@
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
 
   /* ---- who stands where */
-  function plan(data, focusId, cap) {
+  function plan(data, focusId, cap, small) {
     var by = {}, roots = [];
     data.nodes.forEach(function (n) { by[n.id] = { n: n, kids: [], id: n.id }; });
     data.nodes.forEach(function (n) {
@@ -43,13 +43,13 @@
       shown += n; blocks.push(b); queue.push(b);
       return b;
     }
-    var first = block(top.slice(0, 24), 0, null);
+    var first = block(top.slice(0, 24), 0, null), flat = small && data.nodes.length > 18;   // a big company on a phone: two steps at a time, "+11" on a manager's plate says how many stand below
     while (queue.length) {
       var q = queue.shift();
       q.people.forEach(function (p) {
         p.more = 0;
         if (!p.kids.length) return;
-        if (shown + p.kids.length > cap && q.level > 0) { p.more = below(p); return; }
+        if ((shown + p.kids.length > cap || flat) && q.level > 0) { p.more = below(p); return; }
         var kids = p.kids.slice().sort(order), extra = kids.length > 24 ? kids.length - 24 : 0;
         if (extra) p.more = extra;
         q.kids.push(block(kids.slice(0, 24), q.level + 1, p));
@@ -89,20 +89,21 @@
       var T = ctx.THREE, scene = ctx.scene, R = ctx.renderer;
       R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
       var dark = lum(ctx.color('--c-bg', '#fff')) < 0.2;
-      scene.add(new T.HemisphereLight(0xffffff, dark ? 0x35313d : 0xcfc4dd, dark ? 1.5 : 1.55));
-      var key = new T.DirectionalLight(0xfff3e2, dark ? 1.9 : 2.2); key.castShadow = true;
+      var sky = new T.HemisphereLight(0xffffff, 0xcfc4dd, 1.55); scene.add(sky);
+      var key = new T.DirectionalLight(0xfff3e2, 2.2); key.castShadow = true;
       key.shadow.mapSize.set(ctx.small ? 1024 : 2048, ctx.small ? 1024 : 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03; key.shadow.radius = 5;
       var rim = new T.DirectionalLight(0xbfd0ff, 0.7);
       scene.add(key, key.target, rim);
-      var floor = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ opacity: dark ? 0.45 : 0.17 }));
+      var floor = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ opacity: 0.17 }));
       floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
       var pts = [[0, 0], [0.33, 0], [0.36, 0.04], [0.35, 0.12], [0.27, 0.42], [0.235, 0.62], [0.21, 0.72], [0.13, 0.79], [0, 0.8]].map(function (p) { return new T.Vector2(p[0], p[1]); });
       var body = new T.LatheGeometry(new T.SplineCurve(pts).getPoints(26), ctx.small ? 20 : 30);
       var head = new T.SphereGeometry(0.225, ctx.small ? 18 : 28, ctx.small ? 14 : 20);
-      X = { T: T, ctx: ctx, scene: scene, key: key, rim: rim, floor: floor, body: body, head: head, group: null, at: {}, dark: dark, max: R.capabilities.getMaxAnisotropy() };
+      X = { T: T, ctx: ctx, scene: scene, sky: sky, key: key, rim: rim, floor: floor, body: body, head: head, group: null, at: {}, dark: dark, max: R.capabilities.getMaxAnisotropy() };
       X.ring = new T.Mesh(new T.TorusGeometry(0.46, 0.045, 12, 48), new T.MeshStandardMaterial({ color: ctx.color('--c-brand', '#6750A4'), roughness: 0.4 }));
       X.ring.rotation.x = Math.PI / 2; X.ring.visible = false; scene.add(X.ring);
       el.addEventListener('pointerdown', down);
+      tint(dark);
       if (S.data) draw();
       return {
         frame: function () { pose(); }, resize: function () { aim(); },
@@ -110,6 +111,16 @@
         dispose: function () { el.removeEventListener('pointerdown', down); X = null; }
       };
     }
+    function tint(dark) {   // the light for a light or a dark page
+      X.dark = dark; X.sky.groundColor.set(dark ? 0x35313d : 0xcfc4dd); X.sky.intensity = dark ? 1.5 : 1.55;
+      X.key.intensity = dark ? 1.9 : 2.2; X.floor.material.opacity = dark ? 0.45 : 0.17; X.ring.material.color.copy(X.ctx.color('--c-brand', '#6750A4'));
+    }
+    function retheme() {
+      if (S.dead || !el.isConnected) return api.dispose();
+      setTimeout(function () { if (!X || S.dead) return; tint(lum(X.ctx.color('--c-bg', '#fff')) < 0.2); if (S.data) draw(); }, 60);
+    }
+    var watch = new MutationObserver(retheme), wide = matchMedia('(prefers-color-scheme: dark)');
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); wide.addEventListener('change', retheme);
     function lum(c) { return 0.3 * c.r + 0.6 * c.g + 0.1 * c.b; }
 
     function plates(P) {   // every name plate and block label in one picture, so they cost one draw call
@@ -160,11 +171,11 @@
     function free(o) { o.traverse(function (m) { if (m.geometry && m.geometry !== X.body && m.geometry !== X.head) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } if (m.isInstancedMesh) m.dispose(); }); X.scene.remove(o); }
 
     function draw() {
-      var T = X.T, ctx = X.ctx, P = plan(S.data, S.focus, ctx.small ? 40 : 90), was = X.at, G = new T.Group();
+      var T = X.T, ctx = X.ctx, P = plan(S.data, S.focus, ctx.small ? 40 : 90, ctx.small), was = X.at, G = new T.Group();
       if (X.group) free(X.group);
       X.group = G; X.plan = P; ctx.pickables.length = 0; X.at = {};
       if (!P.people.length) { X.ring.visible = false; return go(1); }
-      var teams = []; P.blocks.forEach(function (b) { if (!b.mixed && teams.indexOf(b.name) < 0) teams.push(b.name); });
+      var teams = S.teams = S.teams || []; P.blocks.forEach(function (b) { if (!b.mixed && teams.indexOf(b.name) < 0) teams.push(b.name); });
       P.blocks.forEach(function (b) {
         if (!b.name) b.name = '';
         var c = ctx.color('--tone-' + (b.name && !b.mixed ? (teams.indexOf(b.name)) % 6 : 5) + '-bg', '#EADDFF');
@@ -268,7 +279,7 @@
       select: function (id) { S.sel = id || ''; run(); },
       turn: function (step) { S.yawTo = limit(S.yawTo + step); run(); },
       info: function () { return X ? { calls: X.ctx.renderer.info.render.calls, tris: X.ctx.renderer.info.render.triangles, people: X.plan ? X.plan.people.length : 0 } : null; },
-      dispose: function () { S.dead = true; cancelAnimationFrame(raf); if (stage) stage.dispose(); }
+      dispose: function () { S.dead = true; watch.disconnect(); wide.removeEventListener('change', retheme); cancelAnimationFrame(raf); if (stage) stage.dispose(); }
     };
     stage = window.ND.stage(el, { build: build, fov: 30, still: true });
     el.__model = api;

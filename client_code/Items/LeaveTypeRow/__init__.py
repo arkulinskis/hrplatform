@@ -30,6 +30,7 @@ class LeaveTypeRow(LeaveTypeRowTemplate):
         self.carry_box.text = "%g" % (it.get("carry_max") or 0)
         state.set_control_attr(self.carry_box, "type", "number")
         state.set_control_attr(self.carry_box, "min", "0")
+        self.rules_part.visible = bool(allow) or not it.get("id")   # no yearly limit: nothing to share out or carry over
         self.dot.classes["lv-" + self._color] = True
         self.save_button.text = "Add type" if not it.get("id") else "Save"
         self.delete_button.text = "Delete " + (it.get("name") or "this type") if it.get("id") else "Remove this row"

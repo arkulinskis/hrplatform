@@ -24,7 +24,9 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [x] P1 Org chart drawn from reporting lines (tidy tree, find someone, click to open)
 - [x] P2 Open roles shown dashed on the org chart
 - [x] P2 Birthdays (day and month only) and work anniversaries on the home page
-- [ ] P2 Org chart export (PNG/PDF) and print
+- [x] P2 Org chart export as a picture (PNG)
+- [x] P2 Org chart as a 3D model you turn and step through by team, also on a past date (pack)
+- [ ] P3 Org chart as PDF, print layout
 - [ ] P2 Team pages (members, lead, description)
 - [ ] P3 "Ask me about" skills on profiles
 - [ ] P3 Re-org planning (drag and drop scenarios)
@@ -68,11 +70,14 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [x] P1 Balances everywhere (home, profile, time off)
 - [x] P1 Who's-out month calendar (leave type hidden from colleagues)
 - [x] P1 Public holidays per company (Canada/Québec defaults, editable)
-- [ ] P1 Accruals (per pay period, per hours worked) and prorating for mid-year starters
-- [ ] P2 Carry-over, caps, waiting periods, expiry
-- [ ] P2 Half days and hours
+- [x] P1 Part-year allowance for joiners and leavers; HR corrections with a reason
+- [ ] P2 Accruals (per pay period, per hours worked)
+- [x] P2 Carry-over up to a cap
+- [ ] P3 Waiting periods, expiry of carried days
+- [x] P2 Half days
+- [ ] P3 Time off in hours
 - [ ] P2 Manual balance adjustments with an audit trail
-- [ ] P2 Calendar feed (iCal)
+- [x] P2 Calendar feed (iCal), everyone or your team, never the leave type
 - [ ] P2 Blackout dates and minimum staffing warnings
 - [ ] P3 Long leave with return-to-work tasks, time off in lieu
 
@@ -164,9 +169,9 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [x] P1 Headcount, starting soon, on leave, turnover (12 months), new hires, regretted leavers
 - [x] P1 Charts: headcount trend, hires and leavers, by team, location and type, tenure, time off by type, hiring funnel, eNPS
 - [x] P1 CSV export of the people list (with or without pay)
-- [ ] P2 Custom report builder (any field, filters, grouping)
+- [x] P2 Custom report builder (any field, filters, grouping, saved reports)
 - [ ] P2 Scheduled report emails
-- [ ] P2 "As of" date reports
+- [x] P2 "As of" date reports, and what changed between two dates (pack)
 - [ ] P3 Pay equity and attrition analytics, natural-language questions
 
 ## Self-service and mobile

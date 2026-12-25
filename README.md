@@ -51,6 +51,15 @@ stored without names, shown after 3 answers).
 **Policies and news.** Policies people acknowledge (who and when; editing asks everyone again), announcements (pinned
 first).
 
+**Any day (HR).** Reports are built from the columns you pick, filtered and grouped, for today or (Planning pack) as the
+company was on a past date; "What changed" lists joined, left, moved and pay between two dates. The org chart is a 3D model
+you turn and step through by team, with a list beside it, a flat chart and a picture export. Time off knows half days, part
+years, carried days and corrections with a reason, shows team clashes on approvals, and has a private calendar address.
+
+**Planning pack.** $149 once per company (`server_code/lifetime_config.py`), off until the App Secret `stripe_secret_key` is
+set. It covers past dates, comparing dates and more than one saved report. Data export, payroll export, privacy and the
+anonymous pulse are never part of it.
+
 **Reports (HR).** Headcount, starting soon, on leave, 12-month turnover, new hires, regretted leavers; charts for the
 headcount trend, hires and leavers, team, location, type, tenure, time off by type, the hiring funnel and eNPS; CSV of
 people (optionally with pay); a **payroll export** for any period (pay, changes, paid and unpaid days off).

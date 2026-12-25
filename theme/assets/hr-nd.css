@@ -12,7 +12,7 @@
 
 /* ---------------------------------------------------------------- org page */
 .org-when { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -6px 0 12px; }
-.org-date { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+.org-date { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
 .org-date input { width: auto; }
 .anvil-role-org-past { background: var(--c-warn-soft); color: var(--c-ink); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 12px; }
 .org-split { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 12px 32px; align-items: start; }
@@ -34,7 +34,7 @@
 @media (max-width: 860px) {
   .org-split { grid-template-columns: minmax(0, 1fr); }
   .org-stage { order: -1; }
-  .org-page .hr-model { height: 380px; }
+  .org-page .hr-model { height: 330px; }
 }
 
 /* ---------------------------------------------------------------- reports: builder, changes, open charts */
@@ -46,7 +46,9 @@
 .anvil-role-rp-chips > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .rp-chip { min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--m-outline); background: none; color: var(--c-muted); font: 500 .875rem/1 var(--font-body); cursor: pointer; }
 .rp-chip .anvil-label-text { color: inherit; font: inherit; }
-.rp-chip.on { background: var(--m-surface); border-color: var(--m-surface); color: var(--c-ink); }
+.rp-chip.on { background: var(--c-brand-soft); border-color: var(--c-brand-soft); color: var(--c-on-brand-soft); }
+html .ui-seg button.on { background: var(--c-brand-soft); color: var(--c-on-brand-soft); }
+.org-page .ui-page-head select { max-width: 320px; }
 .rp-chip:hover { border-color: var(--c-brand); }
 .rp-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
 .rp-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
@@ -86,6 +88,7 @@
 @media (max-width: 860px) { .hm .hr-cols { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------------------------------------------------------------- time off additions */
+div.hr-bal { background: none; border: 0; padding: 4px 0; }
 .anvil-role-to-clash { color: var(--c-muted); font-size: .92rem; }
 .anvil-role-to-clash.anvil-role-to-warn { color: var(--c-warn); font-weight: 600; }
 .to-feed { margin-top: 36px; }
@@ -94,19 +97,21 @@
 .st-type { row-gap: 6px; }
 .st-type-rules { grid-column: 1 / -1; order: 9; display: flex; flex-wrap: wrap; gap: 6px 28px; align-items: center; }
 .st-carry { display: inline-flex; gap: 10px; align-items: center; }
-.st-carry input { width: 84px; }
+.st-carry .anvil-text-box, .st-carry input { width: 84px !important; flex: none; }
 .pf-links .anvil-role-hr-inline .anvil-label-text { color: inherit; font: inherit; }
 
 /* ---------------------------------------------------------------- landing */
+.ui .ld .ytf h2 { max-width: none; }
+.ld .nd-flow { padding-block: clamp(28px, 4.5vw, 60px); }
 .ld { color: var(--c-ink); }
 .ui .ld :is(h1, h2, h3) { font-family: var(--m-display); color: var(--c-ink); }
-.ui .ld h1 { font-size: clamp(2.5rem, 5.6vw, 4.6rem); font-weight: 500; line-height: 1.03; letter-spacing: -.02em; margin: 0; max-width: 11ch; }
+.ui .ld h1 { font-size: clamp(2.5rem, 5.6vw, 4.6rem); font-weight: 500; line-height: 1.03; letter-spacing: -.02em; margin: 0; max-width: 16ch; }
 .ui .ld h2 { font-size: clamp(1.8rem, 3.4vw, 2.75rem); font-weight: 500; line-height: 1.12; letter-spacing: -.01em; margin: 0 0 16px; max-width: 22ch; }
 .ld-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 48px; align-items: end; padding-top: clamp(20px, 4vw, 48px); }
 .ld-lead { font-size: 1.15rem; line-height: 1.55; color: var(--c-muted); margin: 0 0 20px; max-width: 46ch; }
 .ld-p { font-size: 1.06rem; line-height: 1.6; color: var(--c-muted); max-width: 54ch; margin: 0 0 14px; }
 .ld-cta { display: flex; flex-wrap: wrap; gap: 12px; }
-.ld-stage { position: relative; margin-top: 8px; }
+.ld-stage { position: relative; margin-top: -8px; }
 .ld-stage .hr-model { height: clamp(420px, 66vh, 680px); }
 .ld-stage .hr-model-turn { right: max(24px, calc((100vw - 1240px) / 2)); }
 .ld-time { position: relative; z-index: 3; margin-top: -12px; }
