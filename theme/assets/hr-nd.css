@@ -181,7 +181,7 @@ div.hr-bal { background: none; border: 0; padding: 4px 0; }
 
 .pl-new button, .pl-new button *, .pp-day button, .pp-day button * { white-space: nowrap !important; }
 /* dropdowns as tall as the text boxes beside them */
-.st-page select, .hr-dlg select { min-height: 50px; }
+html .ui :is(.st-page, .hr-dlg) select, html .ui.hr-dlg select { min-height: 50px; display: block; }
 /* questions asked with confirm(): the same buttons as everywhere else */
 .anvil-role-app-dialog .anvil-modal-footer button { font: 500 .92rem/1 var(--font-body); min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--m-outline); background: none; color: var(--c-brand); box-shadow: none; }
 .anvil-role-app-dialog .anvil-modal-footer .anvil-button:last-child button { background: var(--c-brand); border-color: var(--c-brand); color: var(--c-brand-ink); }
