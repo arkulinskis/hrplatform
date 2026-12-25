@@ -43,7 +43,7 @@ window.hrSeed = async function (name) {
   try { await go('#plans', () => $('a[href^="#plan/"]')); S.plan = first('a[href^="#plan/"]'); } catch (e) {}
   S.member = ['#home', '#people', S.person, '#org', '#plans', S.plan, '#timeoff', '#timeoff/calendar', '#timeoff/approvals', '#hiring',
     S.job, '#onboarding', S.checklist, '#performance', '#performance/goals', '#performance/kudos', '#performance/pulse',
-    S.review, S.cycle, '#docs', S.policy, '#reports', '#settings', '#settings/timeoff', '#more', '#profile'].filter(Boolean);
+    S.review, S.cycle, '#docs', S.policy, '#reports', '#settings', '#settings/fields', '#settings/timeoff', '#more', '#profile'].filter(Boolean);
   window.SEED = S;
   await go('#home', () => $('.hr-hello'));
   return S;

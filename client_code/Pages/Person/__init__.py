@@ -6,12 +6,12 @@ from anvil import *
 from ._anvil_designer import PersonTemplate
 from ... import router, state
 
-TABS = ["about", "job", "time", "goals", "docs", "history"]
+TABS = ["about", "time", "goals", "docs", "history"]
 ROLE_NAMES = {"admin": "HR admin", "manager": "Manager", "employee": "Employee"}
 
 
 class Person(PersonTemplate):
-    """#person/<id>/<tab>: one employee's profile. What shows depends on the server's permission flags
+    """#person/<id>/<tab>: one employee's profile, the job and pay beside a dated timeline. What shows depends on the server's permission flags
     (can_private, can_pay, can_team, can_admin): the server never sends fields the viewer may not see."""
 
     def __init__(self, args=(), **properties):
@@ -73,16 +73,18 @@ class Person(PersonTemplate):
         if acts:
             state.set_control_attr(self.hr_actions, "aria-label", "More HR actions")
         # tabs
-        for name, link in zip(TABS, [self.tab_about, self.tab_job, self.tab_time, self.tab_goals, self.tab_docs,
+        for name, link in zip(TABS, [self.tab_about, self.tab_time, self.tab_goals, self.tab_docs,
                                      self.tab_history]):
             state.set_attr(link, "href", router.href("person", p["id"], name))
             link.classes["on"] = name == self._tab
-        parts = {"about": self.about_part, "job": self.job_part, "time": self.time_part, "goals": self.goals_part,
+        parts = {"about": self.about_part, "time": self.time_part, "goals": self.goals_part,
                  "docs": self.docs_part, "history": self.history_part}
         for name, part in parts.items():
             part.visible = name == self._tab
         self._about(p)
         self._job(p)
+        self._own(p)
+        self._timeline(p)
         self._lists(p)
 
     def _tenure(self, p):
@@ -161,6 +163,40 @@ class Person(PersonTemplate):
         if p["can_admin"]:
             self.notes.text = p.get("hr_notes") or "No notes."
 
+    def _own(self, p):
+        rows = p.get("custom") or []
+        self.own_part.visible = bool(rows)
+        self.own_panel.items = rows
+        self.edit_own_button.visible = p["can_admin"]
+
+    def _timeline(self, p):
+        """Job, pay, status and own-field changes by the day they took effect, newest first."""
+        days: dict = {}
+        for h in p["history"]:
+            if h["kind"] in ("job", "pay", "status", "custom") and h["effective"]:
+                old, new = h["old"] or "", h["new"] or ""
+                if h["kind"] == "status" and not old:
+                    text = new
+                elif h["field"] == "Pay rate":
+                    text = "Pay from %s to %s" % (self._num(old), self._num(new)) if old not in ("", "None") else "Pay set to %s" % self._num(new)
+                else:
+                    text = "%s: %s" % (h["field"], new or "none") if not old else "%s: %s to %s" % (h["field"], old, new or "none")
+                days.setdefault(h["effective"], []).append(text)
+        start = p.get("start_date")
+        if start and not any("Hired" in t for t in days.get(start, [])):
+            days.setdefault(start, []).append("Starts" if start > state.today_iso() else "Joined the company")
+        keys = sorted(days, reverse=True)
+        self.line_panel.items = [{"date": k, "lines": list(dict.fromkeys(days[k])), "last": k == keys[-1]} for k in keys[:12]]
+        self.line_part.visible = bool(keys)
+        self.line_link.visible = p["can_private"]
+        state.set_attr(self.line_link, "href", router.href("person", p["id"], "history"))
+
+    def _num(self, text):
+        try:
+            return "{:,.2f}".format(float(text)).replace(".00", "")
+        except ValueError:
+            return text or "nothing"
+
     def _lists(self, p):
         self.lists_panel.items = p["checklists"]
         self.lists_part.visible = bool(p["checklists"])
@@ -214,6 +250,13 @@ class Person(PersonTemplate):
     @handle("edit_notes_button", "click")
     def edit_notes_button_click(self, **event_args):
         self._edit("notes")
+
+    @handle("edit_own_button", "click")
+    def edit_own_button_click(self, **event_args):
+        from ...Dialogs.EditFields import EditFields
+        if alert(EditFields(person=self._p), buttons=[], role="app-dialog", large=True):
+            state.toast("Saved", "ok")
+            self._reload()
 
     @handle("adjust_button", "click")
     def adjust_button_click(self, **event_args):

@@ -4,7 +4,7 @@ from ._anvil_designer import SettingsTemplate
 from ... import state
 from ...Dialogs.ImportPeople import ImportPeople, download_template
 
-TABS = ["company", "timeoff", "checklists", "data", "audit"]
+TABS = ["company", "fields", "timeoff", "checklists", "data", "audit"]
 CURRENCIES = ["CAD", "USD", "EUR", "GBP", "AUD"]  # the same list as CURRENCIES in server_code/Workspace.py
 LIST_NAMES = {"departments": "Departments", "locations": "Locations", "values": "Company values"}
 
@@ -26,9 +26,9 @@ class Settings(SettingsTemplate):
         self.admin_part.visible = admin
         if not admin:
             return
-        parts = {"company": self.company_part, "timeoff": self.timeoff_part, "checklists": self.checklists_part,
+        parts = {"company": self.company_part, "fields": self.fields_part, "timeoff": self.timeoff_part, "checklists": self.checklists_part,
                  "data": self.data_part, "audit": self.audit_part}
-        tabs = {"company": self.tab_company, "timeoff": self.tab_timeoff, "checklists": self.tab_checklists,
+        tabs = {"company": self.tab_company, "fields": self.tab_fields, "timeoff": self.tab_timeoff, "checklists": self.tab_checklists,
                 "data": self.tab_data, "audit": self.tab_audit}
         for name in TABS:
             parts[name].visible = name == self.tab
@@ -40,6 +40,8 @@ class Settings(SettingsTemplate):
         for kind, panel in self._panels.items():
             panel.add_event_handler("x-remove-chip", self._remove_chip)
             state.set_control_attr(self._boxes[kind], "aria-label", "New " + LIST_NAMES[kind].lower().rstrip("s"))
+        self.fields_panel.add_event_handler("x-edit", self._edit_field)
+        self.fields_panel.add_event_handler("x-delete", self._delete_field)
         self.types_panel.add_event_handler("x-save-type", self._save_type)
         self.types_panel.add_event_handler("x-delete-type", self._delete_type)
         self.onb_panel.add_event_handler("x-remove-task", self._remove_task)
@@ -136,6 +138,37 @@ class Settings(SettingsTemplate):
     @handle("val_box", "pressed_enter")
     def val_box_pressed_enter(self, **event_args):
         self._add_chip("values")
+
+    # ================================================================ the company's own fields
+    def _load_fields(self):
+        r = state.call("list_fields")
+        self._show_fields(r["fields"] if r else [])
+
+    def _show_fields(self, rows):
+        self.fields_panel.items = rows
+        self.no_fields.visible = not rows
+
+    def _edit_field(self, item=None, **event_args):
+        from ...Dialogs.FieldEdit import FieldEdit
+        rows = alert(FieldEdit(field=item), buttons=[], role="app-dialog")
+        if rows is not None:
+            self._show_fields(rows)
+            state.toast("Field saved", "ok")
+
+    @handle("add_field_button", "click")
+    def add_field_button_click(self, **event_args):
+        self._edit_field()
+
+    def _delete_field(self, item, **event_args):
+        n = item["used"]
+        if not confirm("It's filled in for %s. Those values and their history are deleted for good." % state.plural(n, "person", "people")
+                       if n else "Nobody has a value in it.", title="Delete %s?" % item["label"],
+                       buttons=[("Keep it", False), ("Delete", True)], role="app-dialog"):
+            return
+        r = state.call("delete_field", item["id"])
+        if r:
+            self._show_fields(r["fields"])
+            state.toast("%s deleted" % item["label"], "ok")
 
     # ================================================================ time off types
     def _load_timeoff(self):
@@ -267,6 +300,8 @@ class Settings(SettingsTemplate):
         r = alert(ImportPeople(), buttons=[], role="app-dialog", large=True)
         if r:
             msg = "Added %s" % state.plural(r["added"], "person", "people")
+            if r.get("updated"):
+                msg += ", filled in %s" % state.plural(r["updated"], "person", "people")
             if r.get("skipped"):
                 msg += " (%s skipped)" % state.plural(r["skipped"], "row")
             state.toast(msg, "ok")

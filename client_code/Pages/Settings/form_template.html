@@ -17,6 +17,7 @@
       <div anvil:name="admin_part">
         <nav class="ui-tabs st-tabs" aria-label="Settings sections">
           <a href="#settings/company" anvil:name="tab_company"><i class="ic ic-briefcase"></i>Company</a>
+          <a href="#settings/fields" anvil:name="tab_fields"><i class="ic ic-edit"></i>Your own fields</a>
           <a href="#settings/timeoff" anvil:name="tab_timeoff"><i class="ic ic-calendar"></i>Time off</a>
           <a href="#settings/checklists" anvil:name="tab_checklists"><i class="ic ic-clipboard"></i>Checklists</a>
           <a href="#settings/data" anvil:name="tab_data"><i class="ic ic-database"></i>People data</a>
@@ -72,6 +73,21 @@
               <anvil-component type="TextBox" name="val_box" prop:placeholder="New value"></anvil-component>
               <anvil-component type="Button" name="val_add" prop:text="Add" prop:role='["btn", "ic-plus", "st-add-btn"]'></anvil-component>
             </div>
+          </section>
+        </div>
+
+        <!-- own fields -->
+        <div anvil:name="fields_part">
+          <section class="hr-panel">
+            <div class="hr-sec-head">
+              <div>
+                <h2 class="hr-h">Your own fields on people</h2>
+                <p class="hr-lede">Keep the few things your company needs and this app doesn't have. You decide who sees each one. They show on profiles, work as columns in Reports, and can be filled in from a spreadsheet: use the field's name as the column header.</p>
+              </div>
+              <anvil-component type="Button" name="add_field_button" prop:text="Add a field" prop:role='["btn", "btn-primary", "ic-plus"]'></anvil-component>
+            </div>
+            <anvil-component type="RepeatingPanel" name="fields_panel" prop:item_template="HR_Platform.Items.FieldRow" prop:role='["st-owns"]'></anvil-component>
+            <div class="hr-empty-line" anvil:name="no_fields">None yet. Probation end dates, cost centres and T-shirt sizes are common first ones.</div>
           </section>
         </div>
 

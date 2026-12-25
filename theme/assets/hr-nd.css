@@ -135,6 +135,48 @@ div.hr-bal { background: none; border: 0; padding: 4px 0; }
 .st-carry .anvil-text-box, .st-carry input { width: 84px !important; flex: none; }
 .pf-links .anvil-role-hr-inline .anvil-label-text { color: inherit; font: inherit; }
 
+/* ---------------------------------------------------------------- profile: one open page beside a dated timeline */
+.pp .hr-panel, .st-page .hr-panel { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+.pp .hr-cols { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px 72px; }
+.pp .hr-panel + .hr-panel, .pp .hr-lock { margin-top: 34px; }
+.ui .pp .hr-sec-head h2, .ui .st-page h2.hr-h { font: 500 1.35rem/1.25 var(--font-display); }
+.pp .hr-kv { gap: 0 16px; grid-template-columns: minmax(130px, 32%) minmax(0, 1fr); }
+.pp .hr-kv > :is(dt, dd, div, .anvil-label) { padding: 9px 0; border-top: 1px solid var(--c-line); }
+.pp .hr-kv-gap { margin-top: 14px; }
+.pp-lab .anvil-label-text { color: var(--c-muted); }
+.anvil-role-pp-inputs > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.pp-day { position: relative; padding: 0 0 22px 26px; }
+.pp-day::before { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--c-brand); }
+.pp-day::after { content: ""; position: absolute; left: 5px; top: 24px; bottom: 0; width: 2px; background: var(--c-line); }
+.pp-day.last::after { display: none; }
+.pp-day.ahead::before { background: none; border: 2px solid var(--c-brand); }
+.anvil-role-pp-when { font-weight: 600; color: var(--c-ink); }
+@media (max-width: 860px) {
+  .pp .hr-cols { grid-template-columns: minmax(0, 1fr); }
+  .pp .hr-kv { grid-template-columns: minmax(0, 1fr); }
+  .pp .hr-kv > :is(dd, .anvil-label) { border-top: 0; padding-top: 0; margin: 0; } .pp .hr-kv > :is(dt, div) { padding-bottom: 0; }
+}
+
+/* ---------------------------------------------------------------- settings: what it is on the left, the controls on the right */
+.st-page .hr-panel + .hr-panel { margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--c-line); }
+.st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); column-gap: 72px; }
+.st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) > :not(h2, .hr-lede) { grid-column: 2; }
+.st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) > h2 { grid-column: 1; grid-row: 1; margin: 0 0 8px; }
+.st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) > .hr-lede { grid-column: 1; grid-row: 2 / span 6; margin: 0; }
+.st-own { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 0; border-top: 1px solid var(--c-line); }
+.st-own-txt { flex: 1 1 260px; min-width: 0; }
+.st-see { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.st-see legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+@media (max-width: 860px) {
+  .st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) { grid-template-columns: minmax(0, 1fr); }
+  .st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) > * { grid-column: 1 !important; grid-row: auto !important; }
+  .st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) > .hr-lede { margin-bottom: 14px !important; }
+}
+
+/* questions asked with confirm(): the same buttons as everywhere else */
+.anvil-role-app-dialog .anvil-modal-footer button { font: 500 .92rem/1 var(--font-body); min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--m-outline); background: none; color: var(--c-brand); box-shadow: none; }
+.anvil-role-app-dialog .anvil-modal-footer button:last-child { background: var(--c-brand); border-color: var(--c-brand); color: var(--c-brand-ink); }
+
 /* ---------------------------------------------------------------- landing */
 .ui .ld .ytf h2 { max-width: none; }
 .ld .nd-flow { padding-block: clamp(28px, 4.5vw, 60px); }

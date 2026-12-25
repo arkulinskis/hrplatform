@@ -1,0 +1,21 @@
+<div class="ui hr-dlg">
+  <anvil-component type="Label" name="heading" prop:role='["dlg-title"]'></anvil-component>
+  <div class="hr-form-stack">
+    <label class="ui-field" anvil:name="idea_part"><span>Start from an idea <em>(optional)</em></span><anvil-component type="DropDown" name="idea_drop"></anvil-component></label>
+    <div class="hr-fields2">
+      <label class="ui-field"><span>Name</span><anvil-component type="TextBox" name="label_box"></anvil-component></label>
+      <label class="ui-field"><span>Type</span><anvil-component type="DropDown" name="type_drop"></anvil-component></label>
+    </div>
+    <label class="ui-field" anvil:name="choice_part"><span>Choices, separated by commas</span><anvil-component type="TextBox" name="choice_box" prop:placeholder="e.g. S, M, L, XL"></anvil-component></label>
+    <fieldset class="st-see"><legend>Who can see it, besides HR</legend>
+      <anvil-component type="CheckBox" name="person_box" prop:text="The person"></anvil-component>
+      <anvil-component type="CheckBox" name="manager_box" prop:text="Their managers"></anvil-component>
+    </fieldset>
+    <p class="fine-print">Only HR can fill it in. Collect what you need and no more: health details, ID numbers and similar data often have legal rules of their own.</p>
+    <anvil-component type="Label" name="message" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+  </div>
+  <div class="hr-dlg-actions">
+    <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="save_button" prop:text="Save the field" prop:role='["btn", "btn-primary", "ic-check"]'></anvil-component>
+  </div>
+</div>

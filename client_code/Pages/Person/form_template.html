@@ -1,6 +1,6 @@
 <anvil-form layout="HR_Platform.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="ui-wrap">
+    <div class="ui-wrap pp">
       <div anvil:name="missing" class="ui-empty">
         <i class="ic ic-user"></i>
         <h3>We couldn't find that person</h3>
@@ -33,12 +33,11 @@
         </div>
 
         <nav class="ui-tabs hr-tabs" aria-label="Profile sections">
-          <a href="#people" anvil:name="tab_about"><i class="ic ic-user"></i>About</a>
-          <a href="#people" anvil:name="tab_job"><i class="ic ic-briefcase"></i>Job and pay</a>
+          <a href="#people" anvil:name="tab_about"><i class="ic ic-user"></i>Profile</a>
           <a href="#people" anvil:name="tab_time"><i class="ic ic-calendar"></i>Time off</a>
           <a href="#people" anvil:name="tab_goals"><i class="ic ic-target"></i>Goals</a>
           <a href="#people" anvil:name="tab_docs"><i class="ic ic-file"></i>Documents</a>
-          <a href="#people" anvil:name="tab_history"><i class="ic ic-clock"></i>History</a>
+          <a href="#people" anvil:name="tab_history"><i class="ic ic-clock"></i>All changes</a>
         </nav>
 
         <div anvil:name="about_part" class="hr-cols">
@@ -53,40 +52,6 @@
                 <dt>Employment</dt><dd><anvil-component type="Label" name="emp_type"></anvil-component></dd>
               </dl>
             </section>
-            <section class="hr-panel" anvil:name="private_part">
-              <div class="hr-sec-head"><h2>Personal details</h2>
-                <anvil-component type="Button" name="edit_personal_button" prop:text="Edit" prop:role='["btn", "btn-sm", "ic-edit"]'></anvil-component></div>
-              <dl class="hr-kv">
-                <dt>Legal name</dt><dd><anvil-component type="Label" name="legal_name"></anvil-component></dd>
-                <dt>Personal email</dt><dd><anvil-component type="Label" name="personal_email"></anvil-component></dd>
-                <dt>Phone</dt><dd><anvil-component type="Label" name="phone"></anvil-component></dd>
-                <dt>Address</dt><dd><anvil-component type="Label" name="address" prop:role='["hr-pre"]'></anvil-component></dd>
-                <dt>Emergency contact</dt><dd><anvil-component type="Label" name="emergency"></anvil-component></dd>
-              </dl>
-              <p class="fine-print hr-private-note"><i class="ic ic-lock"></i> Only this person and HR can see this section.</p>
-            </section>
-            <section class="hr-panel" anvil:name="kudos_part">
-              <div class="hr-sec-head"><h2>Kudos received</h2></div>
-              <anvil-component type="RepeatingPanel" name="kudos_panel" prop:item_template="HR_Platform.Items.KudosCard" prop:role='["hr-kudos-stack"]'></anvil-component>
-            </section>
-          </div>
-          <div>
-            <section class="hr-panel" anvil:name="manager_part">
-              <div class="hr-sec-head"><h2>Manager</h2></div>
-              <anvil-component type="RepeatingPanel" name="manager_panel" prop:item_template="HR_Platform.Items.PersonRow" prop:role='["hr-list-tight"]'></anvil-component>
-            </section>
-            <section class="hr-panel" anvil:name="reports_part">
-              <div class="hr-sec-head"><h2>Direct reports</h2><anvil-component type="Label" name="reports_count" prop:role='["badge"]'></anvil-component></div>
-              <anvil-component type="RepeatingPanel" name="reports_panel" prop:item_template="HR_Platform.Items.PersonRow" prop:role='["hr-list-tight"]'></anvil-component>
-            </section>
-            <section class="hr-panel">
-              <a class="hr-org-mini" anvil:name="org_link" href="#org"><i class="ic ic-org"></i><span>See them on the org chart</span><i class="ic ic-chevron"></i></a>
-            </section>
-          </div>
-        </div>
-
-        <div anvil:name="job_part" class="hr-cols">
-          <div>
             <section class="hr-panel">
               <div class="hr-sec-head"><h2>Job</h2>
                 <anvil-component type="Button" name="edit_job_button" prop:text="Edit job" prop:role='["btn", "btn-sm", "ic-edit"]' prop:visible="false"></anvil-component></div>
@@ -109,17 +74,54 @@
               <p class="fine-print hr-private-note"><i class="ic ic-lock"></i> Visible to this person, their managers and HR.</p>
             </section>
             <div anvil:name="pay_locked" class="hr-lock"><i class="ic ic-lock"></i>Pay is visible only to this person, their managers and HR.</div>
-          </div>
-          <div>
+            <section class="hr-panel" anvil:name="own_part">
+              <div class="hr-sec-head"><h2>More</h2>
+                <anvil-component type="Button" name="edit_own_button" prop:text="Edit" prop:role='["btn", "btn-sm", "ic-edit"]'></anvil-component></div>
+              <anvil-component type="RepeatingPanel" name="own_panel" prop:item_template="HR_Platform.Items.FieldValue" prop:role='["pp-own"]'></anvil-component>
+            </section>
+            <section class="hr-panel" anvil:name="private_part">
+              <div class="hr-sec-head"><h2>Personal details</h2>
+                <anvil-component type="Button" name="edit_personal_button" prop:text="Edit" prop:role='["btn", "btn-sm", "ic-edit"]'></anvil-component></div>
+              <dl class="hr-kv">
+                <dt>Legal name</dt><dd><anvil-component type="Label" name="legal_name"></anvil-component></dd>
+                <dt>Personal email</dt><dd><anvil-component type="Label" name="personal_email"></anvil-component></dd>
+                <dt>Phone</dt><dd><anvil-component type="Label" name="phone"></anvil-component></dd>
+                <dt>Address</dt><dd><anvil-component type="Label" name="address" prop:role='["hr-pre"]'></anvil-component></dd>
+                <dt>Emergency contact</dt><dd><anvil-component type="Label" name="emergency"></anvil-component></dd>
+              </dl>
+              <p class="fine-print hr-private-note"><i class="ic ic-lock"></i> Only this person and HR can see this section.</p>
+            </section>
+            <section class="hr-panel" anvil:name="kudos_part">
+              <div class="hr-sec-head"><h2>Kudos received</h2></div>
+              <anvil-component type="RepeatingPanel" name="kudos_panel" prop:item_template="HR_Platform.Items.KudosCard" prop:role='["hr-kudos-stack"]'></anvil-component>
+            </section>
             <section class="hr-panel" anvil:name="notes_part">
               <div class="hr-sec-head"><h2>HR notes</h2>
                 <anvil-component type="Button" name="edit_notes_button" prop:text="Edit" prop:role='["btn", "btn-sm", "ic-edit"]'></anvil-component></div>
               <anvil-component type="Label" name="notes" prop:role='["hr-pre"]'></anvil-component>
               <p class="fine-print hr-private-note"><i class="ic ic-lock"></i> HR admins only. Never shown to the person or their manager.</p>
             </section>
+          </div>
+          <div>
+            <section class="hr-panel" anvil:name="line_part">
+              <div class="hr-sec-head"><h2>Their story here</h2></div>
+              <anvil-component type="RepeatingPanel" name="line_panel" prop:item_template="HR_Platform.Items.TimelineDay" prop:role='["pp-line"]'></anvil-component>
+              <a href="#people" anvil:name="line_link">All changes, with who made them</a>
+            </section>
+            <section class="hr-panel" anvil:name="manager_part">
+              <div class="hr-sec-head"><h2>Manager</h2></div>
+              <anvil-component type="RepeatingPanel" name="manager_panel" prop:item_template="HR_Platform.Items.PersonRow" prop:role='["hr-list-tight"]'></anvil-component>
+            </section>
+            <section class="hr-panel" anvil:name="reports_part">
+              <div class="hr-sec-head"><h2>Direct reports</h2><anvil-component type="Label" name="reports_count" prop:role='["badge"]'></anvil-component></div>
+              <anvil-component type="RepeatingPanel" name="reports_panel" prop:item_template="HR_Platform.Items.PersonRow" prop:role='["hr-list-tight"]'></anvil-component>
+            </section>
             <section class="hr-panel" anvil:name="lists_part">
               <div class="hr-sec-head"><h2>Checklists</h2></div>
               <anvil-component type="RepeatingPanel" name="lists_panel" prop:item_template="HR_Platform.Items.ChecklistCard" prop:role='["hr-cl-stack"]'></anvil-component>
+            </section>
+            <section class="hr-panel">
+              <a class="hr-org-mini" anvil:name="org_link" href="#org"><i class="ic ic-org"></i><span>See them on the org chart</span><i class="ic ic-chevron"></i></a>
             </section>
           </div>
         </div>

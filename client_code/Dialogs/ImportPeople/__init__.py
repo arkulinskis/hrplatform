@@ -86,4 +86,4 @@ class ImportPeople(ImportPeopleTemplate):
         if not r.get("ok"):
             self.import_button.enabled = True
             return self._error(r.get("error") or "That didn't work.")
-        self.raise_event("x-close-alert", value={"added": r["added"], "skipped": r["skipped"]})
+        self.raise_event("x-close-alert", value={"added": r["added"], "skipped": r["skipped"], "updated": r.get("updated", 0)})
