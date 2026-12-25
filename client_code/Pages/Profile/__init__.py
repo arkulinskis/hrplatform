@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, router, state
+from ... import auth, lifetime, pack, router, state
 
 
 class Profile(ProfileTemplate):
@@ -11,6 +11,18 @@ class Profile(ProfileTemplate):
         super().__init__(**properties)
         self._show_me()
         self._show_theme()
+        p = pack.status() if state.in_company() and state.is_hr() and lifetime.gate_on() else None
+        self.pack_link.visible = bool(p)
+        self._pack = p or {}
+        if p:
+            self.pack_text.text = "Your company has the Planning pack" if p["unlocked"] else \
+                "Planning pack, lifetime access ($%g once)" % p["price"]
+
+    def pack_click(self, event):
+        if self._pack.get("unlocked"):
+            state.toast("Every HR admin in your company can use it.", "ok")
+        else:
+            lifetime.offer()
 
     def _show_me(self):
         me = state.me()

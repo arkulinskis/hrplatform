@@ -167,7 +167,8 @@ class Settings(SettingsTemplate):
         if button is not None:
             button.enabled = False
         try:
-            r = state.call("save_leave_type", type_id, data["name"], data["allowance"], data["paid"], data["color"])
+            r = state.call("save_leave_type", type_id, data["name"], data["allowance"], data["paid"], data["color"],
+                           data["prorate"], data["carry_max"])
         finally:
             if button is not None:
                 button.enabled = True

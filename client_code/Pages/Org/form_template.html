@@ -1,21 +1,51 @@
 <anvil-form layout="HR_Platform.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="ui-wrap hr-org-page">
+    <div class="ui-wrap org-page">
       <div class="ui-page-head">
         <div><h1>Org chart</h1><anvil-component type="Label" name="sub" prop:role='["hr-sub"]'></anvil-component></div>
         <div class="ui-row">
+          <div class="ui-seg" role="group" aria-label="How to draw it">
+            <button type="button" class="on" anvil:name="v_model" anvil:on-dom:click="self.v_model_click">Model</button>
+            <button type="button" anvil:name="v_flat" anvil:on-dom:click="self.v_flat_click">Flat chart</button>
+          </div>
           <anvil-component type="DropDown" name="find_box"></anvil-component>
-          <a class="ui-btn" href="#people"><i class="ic ic-users"></i>Directory</a>
         </div>
       </div>
-      <div class="hr-org-legend">
-        <span><i class="hr-legend-dot onboarding"></i>Starting soon</span>
-        <span><i class="hr-legend-dot leave"></i>On leave</span>
-        <span><i class="hr-legend-box"></i>Open role</span>
-        <span class="muted">Select anyone to open their profile.</span>
+
+      <div class="org-when" anvil:name="when_part">
+        <label class="org-date"><span>The company on</span><anvil-component type="TextBox" name="day_box"></anvil-component></label>
+        <anvil-component type="Button" name="today_button" prop:text="Today" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+        <anvil-component type="Button" name="half_button" prop:text="6 months ago" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+        <anvil-component type="Button" name="year_button" prop:text="A year ago" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
       </div>
-      <div class="hr-panel hr-org-panel">
-        <anvil-component type="HR_Platform.Components.OrgChart" name="chart"></anvil-component>
+      <anvil-component type="Label" name="past_note" prop:role='["org-past"]' prop:visible="false"></anvil-component>
+
+      <div class="org-split">
+        <aside class="org-side" aria-label="People on the chart">
+          <div class="org-crumbs"><anvil-component type="Button" name="all_button" prop:text="Whole company" prop:role='["btn", "btn-sm", "ic-org"]'></anvil-component><anvil-component type="Button" name="up_button" prop:text="Up" prop:role='["btn", "btn-sm", "btn-ghost", "ic-back"]'></anvil-component></div>
+          <div class="org-sel" anvil:name="sel_part">
+            <anvil-component type="Label" name="sel_name" prop:role='["org-sel-name"]'></anvil-component>
+            <anvil-component type="Label" name="sel_sub" prop:role='["hr-sub"]'></anvil-component>
+            <div class="ui-row">
+              <a class="ui-btn primary" href="#people" anvil:name="sel_link">Open profile</a>
+              <anvil-component type="Button" name="sel_team" prop:text="Open their team" prop:role='["btn"]'></anvil-component>
+            </div>
+          </div>
+          <anvil-component type="Label" name="list_head" prop:role='["org-list-head"]'></anvil-component>
+          <anvil-component type="RepeatingPanel" name="list_panel" prop:item_template="HR_Platform.Items.OrgRow" prop:role='["org-list"]'></anvil-component>
+        </aside>
+        <div class="org-stage">
+          <div anvil:name="model_part"><anvil-component type="HR_Platform.Components.OrgModel" name="model"></anvil-component></div>
+          <div anvil:name="flat_part" class="org-flat">
+            <anvil-component type="HR_Platform.Components.OrgChart" name="chart"></anvil-component>
+          </div>
+          <div class="hr-org-legend org-legend">
+            <span><i class="hr-legend-dot leave"></i>On leave: pale figure or amber dot</span>
+            <span><i class="hr-legend-box"></i>Open role</span>
+            <span class="muted" anvil:name="hint">Drag sideways to turn. Select anyone.</span>
+            <anvil-component type="Button" name="png_button" prop:text="Save as a picture" prop:role='["btn", "btn-sm", "ic-download"]'></anvil-component>
+          </div>
+        </div>
       </div>
     </div>
   </anvil-block>

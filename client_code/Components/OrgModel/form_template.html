@@ -1,0 +1,36 @@
+---
+custom_component: true
+properties:
+  - name: data
+    type: object
+    description: "org_chart() reply: {nodes, open_roles, company}"
+    default_binding_prop: true
+  - name: focus
+    type: string
+    default_value: ""
+    description: Show this person and everyone below them ("" = the whole company)
+  - name: selected
+    type: string
+    default_value: ""
+    description: Employee id with the ring
+events:
+  - name: select
+    default_event: true
+    description: A person was clicked
+    parameters:
+      - name: emp_id
+toolbox_item:
+  title: Company model
+  group: HR Platform
+help_text: |
+  The reporting lines as a stepped 3D model (theme/assets/hr-nd.js HR.model). Everything it does also has a button.
+---
+<div class="hr-model-wrap">
+  <div class="hr-model" anvil:dom-node="host">
+    <div class="nd-still" anvil:dom-node="still"></div>
+    <div class="hr-model-turn">
+      <anvil-component type="Button" name="left_button" prop:text="Turn the model left" prop:role='["btn", "btn-icon", "ic-back", "sr-text"]'></anvil-component>
+      <anvil-component type="Button" name="right_button" prop:text="Turn the model right" prop:role='["btn", "btn-icon", "ic-arrow", "sr-text"]'></anvil-component>
+    </div>
+  </div>
+</div>

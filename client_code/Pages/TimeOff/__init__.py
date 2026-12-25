@@ -33,7 +33,56 @@ class TimeOff(TimeOffTemplate):
             panel.add_event_handler("x-decide", self._decide)
             panel.add_event_handler("x-cancel", self._cancel)
         self.hol_panel.add_event_handler("x-delete-holiday", self._delete_holiday)
+        self._urls, self._who = None, "all"
+        state.set_control_attr(self.feed_box, "readonly", "readonly")
+        state.set_control_attr(self.feed_box, "aria-label", "Calendar address")
         self._load()
+        if self.tab == "calendar" and not (state.me() or {}).get("viewing_as"):
+            self._feed("get")
+        else:
+            self._show_feed()
+
+    # ---- my calendar address
+    def _feed(self, action):
+        r = state.call("calendar_link", action)
+        if r:
+            self._urls = r["urls"]
+        self._show_feed()
+        return bool(r)
+
+    def _show_feed(self):
+        self.feed_on.visible, self.feed_make.visible = bool(self._urls), not self._urls
+        if self._urls:
+            self.feed_box.text = self._urls[self._who]
+        self.feed_all.classes["on"], self.feed_team.classes["on"] = self._who == "all", self._who == "team"
+
+    def feed_all_click(self, event):
+        self._who = "all"
+        self._show_feed()
+
+    def feed_team_click(self, event):
+        self._who = "team"
+        self._show_feed()
+
+    @handle("feed_make", "click")
+    def feed_make_click(self, **event_args):
+        self._feed("create")
+
+    @handle("feed_copy", "click")
+    def feed_copy_click(self, **event_args):
+        done = window.HR.copy(self.feed_box.text)
+        state.toast("Address copied" if done else "Select the address and copy it yourself.", "ok" if done else "error")
+
+    @handle("feed_new", "click")
+    def feed_new_click(self, **event_args):
+        if confirm("Every calendar that uses the old address stops updating.", title="Replace the address?",
+                   buttons=[("Keep it", False), ("Replace it", True)], role="app-dialog"):
+            self._feed("create")
+
+    @handle("feed_off", "click")
+    def feed_off_click(self, **event_args):
+        if self._feed("off"):
+            state.toast("The address is off", "ok")
 
     # ---- data
     def _load(self, month=None):

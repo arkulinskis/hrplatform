@@ -1,0 +1,9 @@
+<div class="hr-wrap">
+<div class="org-row" anvil:name="row">
+  <button type="button" class="org-row-main" anvil:name="pick" anvil:on-dom:click="self.pick_click">
+    <anvil-component type="HR_Platform.Components.Avatar" name="av" bind:initials="self.item.get('initials', '?')" bind:tone="self.item.get('tone', 0)" prop:size="sm"></anvil-component>
+    <span class="org-row-txt"><anvil-component type="Label" name="who" prop:role='["strong", "hr-name"]' bind:text="self.item.get('name', '')"></anvil-component><anvil-component type="Label" name="title" prop:role='["hr-sub"]' bind:text="self.item.get('sub', '')"></anvil-component></span>
+  </button>
+  <anvil-component type="Button" name="open_button" prop:text="Open" prop:role='["btn", "btn-sm", "org-open"]'></anvil-component>
+</div>
+</div>

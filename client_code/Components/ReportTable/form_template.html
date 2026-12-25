@@ -1,0 +1,14 @@
+---
+custom_component: true
+properties:
+  - name: data
+    type: object
+    description: "run_report() reply: {head, keys, rows, groups}"
+    default_binding_prop: true
+toolbox_item:
+  title: Report table
+  group: HR Platform
+help_text: |
+  A report's rows, grouped, each name linked to the profile (theme/assets/hr-engines.js HR.table).
+---
+<div class="rp-scroll" anvil:dom-node="host" tabindex="0" role="region" aria-label="Report rows, scroll sideways for more columns"></div>

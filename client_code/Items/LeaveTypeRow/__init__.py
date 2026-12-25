@@ -26,6 +26,10 @@ class LeaveTypeRow(LeaveTypeRowTemplate):
         state.set_control_attr(self.days_box, "type", "number")
         state.set_control_attr(self.days_box, "min", "0")
         state.set_control_attr(self.days_box, "max", "365")
+        self.prorate_box.checked = bool(it.get("prorate"))
+        self.carry_box.text = "%g" % (it.get("carry_max") or 0)
+        state.set_control_attr(self.carry_box, "type", "number")
+        state.set_control_attr(self.carry_box, "min", "0")
         self.dot.classes["lv-" + self._color] = True
         self.save_button.text = "Add type" if not it.get("id") else "Save"
         self.delete_button.text = "Delete " + (it.get("name") or "this type") if it.get("id") else "Remove this row"
@@ -45,7 +49,8 @@ class LeaveTypeRow(LeaveTypeRowTemplate):
     @handle("save_button", "click")
     def save_button_click(self, **event_args):
         data = {"name": (self.name_box.text or "").strip(), "allowance": self.days_box.text or 0,
-                "paid": bool(self.paid_box.checked), "color": self._color}
+                "paid": bool(self.paid_box.checked), "color": self._color,
+                "prorate": bool(self.prorate_box.checked), "carry_max": self.carry_box.text or 0}
         self.parent.raise_event("x-save-type", type_id=self.item.get("id"), data=data, button=self.save_button)
 
     @handle("delete_button", "click")

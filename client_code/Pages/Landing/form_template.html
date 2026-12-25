@@ -1,301 +1,137 @@
 <anvil-form layout="HR_Platform.Layouts.Shell">
   <anvil-block slot="content">
-    <style>
-/* Landing: Material 3 (handbook style 10). The palette, fonts, header, footer and buttons come from the app-wide
-   theme in theme/assets/app.css (the --m-* M3 role tokens, light + dark); this block only lays out the landing. */
-/* ---- page frame */
-.lpc-root { --gap: 16px; font: 400 1rem/1.5 var(--m-font); letter-spacing: .5px; color: var(--m-text); padding: 8px 0 24px; }
-.lpc-root .ui-wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
-.lpc-root .lp-section { padding: 0; margin-top: 64px; background: none; }
-.lpc-root :is(h1, h2, h3) { font-family: var(--m-display); color: var(--m-text); letter-spacing: 0; }
-.lpc-root .muted, .lpc-root .fine-print { color: var(--m-on-var); }
-.lpc-root .ic { color: inherit; }
-.lpc-label { display: inline-flex; align-items: center; gap: 8px; font: 500 .875rem/1.43 var(--m-font); letter-spacing: .1px; color: var(--m-primary); margin: 0 0 8px; }
-.lpc-root .lp-head { text-align: left; max-width: none; margin: 0 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 48px; align-items: end; }
-.lpc-root .lp-head h2 { font: 400 clamp(1.75rem, 3.2vw, 2.8125rem)/1.16 var(--m-display); margin: 0; }
-.lpc-root .lp-head p { font-size: 1rem; line-height: 1.5; color: var(--m-on-var); margin: 0; max-width: 56ch; }
-
-/* ---- hero: one big tonal container, like an M3 feature pane */
-.lpc-root .lp-hero { padding: 0; }
-.lpc-root .lp-hero > .ui-wrap { display: block; }
-.lpc-hero-pane { background: var(--m-surface); border-radius: var(--m-sh-xl); padding: clamp(28px, 4.5vw, 56px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 40px; align-items: center; overflow: hidden; }
-.lpc-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px 0 8px; border-radius: var(--m-sh-sm); background: var(--m-lowest); color: var(--m-text);
-  font: 500 .875rem/1 var(--m-font); letter-spacing: .1px; box-shadow: var(--m-e1); margin-bottom: 24px; }
-.lpc-chip .ic { width: 18px; height: 18px; color: var(--m-primary); }
-.lpc-root .hr-hero h1 { font: 400 clamp(2.6rem, 5.6vw, 4.25rem)/1.08 var(--m-display); letter-spacing: -.25px; margin: 0 0 20px; }
-.lpc-root .hr-hero h1 em { display: block; font-style: normal; font-weight: 700; color: var(--m-primary); }
-.lpc-root .lp-lead { font: 400 1.125rem/1.55 var(--m-font); letter-spacing: .15px; color: var(--m-on-var); max-width: 34em; margin: 0 0 28px; }
-.lpc-root .lp-cta { display: flex; gap: 12px; flex-wrap: wrap; }
-.lpc-root .lp-cta .ui-btn:not(.primary) { background: var(--m-lowest); border-color: transparent; box-shadow: var(--m-e1); }
-.lpc-root .lp-cta .ui-btn.primary { box-shadow: var(--m-e1); }
-.lpc-root .lp-proof { margin-top: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
-.lpc-root .lp-proof span { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px 0 8px; border-radius: var(--m-sh-sm); border: 1px solid var(--m-outline);
-  font: 500 .875rem/1 var(--m-font); letter-spacing: .1px; color: var(--m-on-var); background: transparent; }
-.lpc-root .lp-proof .ic { width: 18px; height: 18px; color: var(--m-primary); }
-
-/* the app window drawn in M3 parts: top app bar, filter chips, the live chart card, a Needs you list, an extended FAB */
-.lpc-root .hr-hero-chart { margin: 0; background: var(--m-bg); border: 0; border-radius: var(--m-sh-xl); box-shadow: var(--m-e3); padding: 0 0 16px; position: relative; min-width: 0; overflow: hidden; }
-.lpc-root .hr-hero-bar { border: 0; margin: 0; padding: 14px 16px 6px 12px; display: flex; align-items: center; gap: 12px; font: 400 1rem/1.4 var(--m-font); }
-.lpc-root .hr-hero-bar b { font: 400 1.375rem/1.27 var(--m-font); letter-spacing: 0; }
-.lpc-root .hr-hero-bar .muted { margin-left: auto; font-size: .75rem; letter-spacing: .5px; background: var(--m-pc); color: var(--m-on-pc); padding: 4px 10px; border-radius: var(--m-sh-full); }
-.lpc-root .hr-hero-dot { width: 40px; height: 40px; border-radius: 50%; background: var(--m-high) no-repeat center/24px; position: relative; flex: none; }
-.lpc-root .hr-hero-dot::after { content: ""; position: absolute; left: 11px; right: 11px; top: 14px; height: 12px; border-top: 2px solid var(--m-on-var); border-bottom: 2px solid var(--m-on-var);
-  background: linear-gradient(var(--m-on-var), var(--m-on-var)) center/100% 2px no-repeat; }
-.lpc-tabs { display: flex; gap: 8px; padding: 6px 16px 12px; overflow: hidden; }
-.lpc-tabs span { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: var(--m-sh-sm); border: 1px solid var(--m-outline); font: 500 .8125rem/1 var(--m-font); color: var(--m-on-var); white-space: nowrap; }
-.lpc-tabs span.on { background: var(--m-surface); border-color: var(--m-surface); color: var(--m-text); }
-.lpc-tabs span.on::before { content: ""; width: 14px; height: 8px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(-45deg); }
-.lpc-root .hr-hero-chart .hr-org-host { margin: 0 12px; padding: 8px 4px; background: var(--m-lowest); border-radius: var(--m-sh-lg); }
-.lpc-root .hr-hero-chart figcaption { padding: 10px 20px 0; font-size: .75rem; letter-spacing: .4px; color: var(--m-on-var); }
-.lpc-needs { margin: 12px 12px 0; background: var(--m-low); border-radius: var(--m-sh-lg); padding: 6px 0; }
-.lpc-needs-h { display: flex; align-items: center; gap: 8px; padding: 8px 16px 4px; font: 500 .875rem/1.4 var(--m-font); letter-spacing: .1px; color: var(--m-on-var); }
-.lpc-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--m-sh-full); background: var(--m-error); color: var(--m-on-error); font: 500 .75rem/18px var(--m-font); text-align: center; }
-.lpc-li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 8px 16px; min-height: 56px; }
-.lpc-li + .lpc-li { border-top: 1px solid var(--m-outline-var); }
-.lpc-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 500 1rem/1 var(--m-font); background: var(--m-pc); color: var(--m-on-pc); }
-.lpc-av.sq { border-radius: var(--m-sh-md); background: var(--m-surface); color: var(--m-primary); }
-.lpc-av .ic { width: 20px; height: 20px; }
-.lpc-li b { display: block; font: 400 1rem/1.4 var(--m-font); letter-spacing: .5px; }
-.lpc-li small { display: block; font: 400 .875rem/1.4 var(--m-font); letter-spacing: .25px; color: var(--m-on-var); }
-.lpc-li .lpc-pill { height: 32px; padding: 0 14px; border-radius: var(--m-sh-full); display: inline-flex; align-items: center; background: var(--m-pc); color: var(--m-on-pc); font: 500 .8125rem/1 var(--m-font); }
-.lpc-fab { position: absolute; right: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px 0 16px; border-radius: var(--m-sh-lg);
-  background: var(--m-pc); color: var(--m-on-pc); box-shadow: var(--m-e3); font: 500 .875rem/1 var(--m-font); letter-spacing: .1px; }
-.lpc-fab .ic { width: 24px; height: 24px; }
-.lpc-hero-pane .hr-hero-chart { padding-bottom: 88px; }
-
-/* stat cards under the hero */
-.lpc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--gap); }
-.lpc-stat { background: var(--m-low); border-radius: var(--m-sh-lg); padding: 20px 24px; display: grid; gap: 4px; }
-.lpc-stat b { font: 400 2.8125rem/1.1 var(--m-display); color: var(--m-primary); font-variant-numeric: tabular-nums; }
-.lpc-stat span { font: 400 .875rem/1.43 var(--m-font); letter-spacing: .25px; color: var(--m-on-var); }
-
-/* ---- watch: an elevated media card */
-.lpc-root .ytf .ytf-in { max-width: none; background: var(--m-low); border-radius: var(--m-sh-xl); padding: clamp(20px, 3vw, 32px); grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 32px; }
-.lpc-root .ytf .ytf-copy h2 { font: 400 clamp(1.75rem, 3vw, 2.25rem)/1.22 var(--m-display); margin: 0 0 12px; }
-.lpc-root .ytf .ytf-copy p { font: 400 1rem/1.5 var(--m-font); color: var(--m-on-var); margin: 0 0 20px; }
-.lpc-root .ytf .ytf-link { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 24px 0 16px; border-radius: var(--m-sh-full); background: var(--m-surface); color: var(--m-text);
-  font: 500 .875rem/1 var(--m-font); letter-spacing: .1px; text-decoration: none; }
-@media (hover: hover) { .lpc-root .ytf .ytf-link:hover { background: var(--m-highest); } }
-.lpc-root .ytf .ytf-frame { border: 0; border-radius: var(--m-sh-lg); box-shadow: var(--m-e2); }
-.lpc-root .ytf .ytf-len { border-radius: var(--m-sh-xs); }
-.lpc-root .ytf .ytf-note { color: var(--m-on-var); font-size: .75rem; letter-spacing: .4px; }
-
-/* ---- steps: a vertical M3 stepper beside an import preview */
-.lpc-steps-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: var(--gap); align-items: stretch; }
-.lpc-root .lp-steps { display: grid; grid-template-columns: 1fr; gap: 0; counter-reset: s; background: var(--m-lowest); border-radius: var(--m-sh-xl); padding: 12px 8px; box-shadow: var(--m-e1); }
-.lpc-root .lp-step { background: none; border: 0; box-shadow: none; border-radius: 0; position: relative; padding: 16px 20px 16px 84px; min-height: 96px; }
-.lpc-root .lp-step::before { counter-increment: s; content: counter(s); position: absolute; left: 24px; top: 18px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--m-primary); color: var(--m-on-primary); font: 500 1rem/1 var(--m-font); border: 0; }
-.lpc-root .lp-step:not(:last-child)::after { content: ""; position: absolute; left: 43px; top: 62px; bottom: -14px; width: 2px; background: var(--m-outline-var); }
-.lpc-root .lp-step h3 { font: 500 1.375rem/1.27 var(--m-font); margin: 6px 0 6px; letter-spacing: 0; }
-.lpc-root .lp-step p { margin: 0; font-size: .9375rem; letter-spacing: .25px; color: var(--m-on-var); }
-.lpc-import { background: var(--m-surface); border-radius: var(--m-sh-xl); padding: 24px; display: grid; gap: 12px; align-content: start; }
-.lpc-import h3 { font: 500 1rem/1.5 var(--m-font); letter-spacing: .15px; margin: 0; }
-.lpc-import p { margin: 0; font-size: .875rem; letter-spacing: .25px; color: var(--m-on-var); }
-.lpc-cols { display: flex; flex-wrap: wrap; gap: 8px; }
-.lpc-cols span { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; border-radius: var(--m-sh-sm); background: var(--m-lowest); font: 500 .8125rem/1 var(--m-font); color: var(--m-text); }
-.lpc-cols span::before { content: ""; width: 10px; height: 5px; border-left: 2px solid var(--m-primary); border-bottom: 2px solid var(--m-primary); transform: translateY(-2px) rotate(-45deg); margin: 0 3px; }
-.lpc-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--m-lowest); border-radius: var(--m-sh-lg); padding: 12px 16px; font-size: .875rem; }
-.lpc-switch i { flex: none; width: 52px; height: 32px; border-radius: var(--m-sh-full); background: var(--m-primary); position: relative; }
-.lpc-switch i::after { content: ""; position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--m-on-primary); }
-
-/* ---- features: 3 x 3 filled cards with tonal icon containers */
-.lpc-root .lp-feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
-.lpc-root .lp-feature { display: grid; grid-template-columns: 1fr; align-content: start; gap: 8px; padding: 24px; border: 0; border-radius: var(--m-sh-md); background: var(--m-low); transition: background 200ms var(--ease-out); }
-@media (hover: hover) { .lpc-root .lp-feature:hover { background: var(--m-high); } }
-.lpc-ico { width: 56px; height: 56px; border-radius: var(--m-sh-lg); background: var(--m-pc); color: var(--m-on-pc); display: grid; place-items: center; margin-bottom: 8px; }
-.lpc-root .lpc-ico .ic { width: 24px; height: 24px; margin: 0; grid-row: auto; color: var(--m-on-pc); }
-.lpc-root .lp-feature h3 { margin: 0; font: 500 1.125rem/1.4 var(--m-font); letter-spacing: 0; }
-.lpc-root .lp-feature p { margin: 0; color: var(--m-on-var); font-size: .875rem; line-height: 1.43; letter-spacing: .25px; }
-
-/* ---- complaints: error-container chip (the complaint) over the fix */
-.lpc-root .hr-fixed .hr-fix-list { max-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
-.lpc-root .hr-fix { border: 0; padding: 20px 24px 24px; border-radius: var(--m-sh-lg); background: var(--m-lowest); box-shadow: var(--m-e1); display: grid; gap: 12px; align-content: start; }
-.lpc-root .hr-fix-q { margin: 0; justify-self: start; font: 500 .875rem/1.43 var(--m-font); letter-spacing: .1px; color: var(--m-on-ec); background: var(--m-ec); padding: 6px 14px; border-radius: var(--m-sh-sm); }
-.lpc-root .hr-fix-a { margin: 0; color: var(--m-text); font-size: .9375rem; line-height: 1.5; letter-spacing: .25px; padding-left: 32px; position: relative; }
-.lpc-root .hr-fix-a::before { content: ""; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--m-primary); }
-.lpc-root .hr-fix-a::after { content: ""; position: absolute; left: 8px; top: 8px; width: 8px; height: 4px; border-left: 2px solid var(--m-on-primary); border-bottom: 2px solid var(--m-on-primary); transform: rotate(-45deg); }
-
-/* ---- audiences: segmented button look over three panes */
-.lpc-root .hr-audience { max-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--m-outline); border-radius: var(--m-sh-xl); overflow: hidden; }
-.lpc-root .hr-audience > div { border: 0; padding: 24px 28px 28px; margin: 0; background: transparent; }
-.lpc-root .hr-audience > div + div { border-left: 1px solid var(--m-outline); }
-.lpc-root .hr-audience > div:first-child { background: var(--m-surface); }
-.lpc-root .hr-audience h3 { display: flex; align-items: center; gap: 10px; font: 500 1.375rem/1.27 var(--m-font); margin: 0 0 10px; }
-.lpc-root .hr-audience h3::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--m-primary); }
-.lpc-root .hr-audience p { margin: 0; font-size: .9375rem; letter-spacing: .25px; }
-
-/* ---- FAQ: an M3 list with dividers in one surface */
-.lpc-root .lp-faq { max-width: none; display: grid; grid-template-columns: 1fr; gap: 0; background: var(--m-lowest); border-radius: var(--m-sh-xl); padding: 8px 0; box-shadow: var(--m-e1); }
-.lpc-root .lp-faq details { background: none; border: 0; border-radius: 0; padding: 0 24px; }
-.lpc-root .lp-faq details + details { border-top: 1px solid var(--m-outline-var); }
-.lpc-root .lp-faq summary { font: 400 1rem/1.5 var(--m-font); letter-spacing: .5px; padding: 18px 0; min-height: 56px; align-items: center; color: var(--m-text); }
-.lpc-root .lp-faq summary::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--m-on-var); border-bottom: 2px solid var(--m-on-var); transform: rotate(45deg); margin-right: 6px; transition: transform 200ms var(--ease-out); }
-.lpc-root .lp-faq details[open] summary::after { content: ""; transform: rotate(-135deg); }
-.lpc-root .lp-faq details[open] summary { font-weight: 500; color: var(--m-primary); }
-.lpc-root .lp-faq details p { margin: 0 0 18px; color: var(--m-on-var); font-size: .9375rem; letter-spacing: .25px; max-width: 75ch; }
-.lpc-faq-grid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 40px; align-items: start; }
-.lpc-faq-grid .lp-head { display: block; }
-.lpc-faq-grid .lp-head p { margin-top: 12px; }
-
-/* ---- closing band: primary container with an extended FAB */
-.lpc-root .lp-band { background: var(--m-primary); color: var(--m-on-primary); border-radius: var(--m-sh-xl); padding: clamp(28px, 4vw, 48px); display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.lpc-root .lp-band h2 { color: var(--m-on-primary); font: 400 clamp(1.75rem, 3vw, 2.25rem)/1.22 var(--m-display); margin: 0 0 8px; }
-.lpc-root .lp-band p { color: var(--m-on-primary); opacity: 1; margin: 0; max-width: 52ch; }
-body:has(.lpc-root) .lpc-root .lp-band .ui-btn { background: var(--m-pc); color: var(--m-on-pc); border: 0; border-radius: var(--m-sh-lg); min-height: 56px; padding: 0 28px; box-shadow: var(--m-e3); }
-
-@media (max-width: 960px) {
-  .lpc-hero-pane { grid-template-columns: minmax(0, 1fr); }
-  .lpc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lpc-root .lp-feats, .lpc-root .hr-fixed .hr-fix-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lpc-steps-grid, .lpc-faq-grid { grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
-  .lpc-root .lp-head { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 720px) {
-  .lpc-root .ui-wrap { padding: 0 12px; }
-  .lpc-hero-pane { padding: 24px 16px 16px; gap: 28px; }
-  .lpc-root .hr-hero h1 { font-size: clamp(2.2rem, 10vw, 2.8rem); }
-  .lpc-root .lp-cta .ui-btn { width: 100%; white-space: normal; text-align: center; }
-  .lpc-root .lp-section { margin-top: 44px; }
-  .lpc-root .lp-feats, .lpc-root .hr-fixed .hr-fix-list { grid-template-columns: minmax(0, 1fr); }
-  .lpc-root .hr-audience { grid-template-columns: minmax(0, 1fr); }
-  .lpc-root .hr-audience > div + div { border-left: 0; border-top: 1px solid var(--m-outline); }
-  .lpc-root .ytf .ytf-in { grid-template-columns: minmax(0, 1fr); }
-  .lpc-stat { padding: 16px; } .lpc-stat b { font-size: 2.25rem; }
-  .lpc-root .lp-step { padding-left: 72px; padding-right: 12px; } .lpc-root .lp-step::before { left: 16px; } .lpc-root .lp-step:not(:last-child)::after { left: 35px; }
-  .lpc-fab { right: 12px; bottom: 12px; }
-  .lpc-tabs span:nth-child(3) { display: none; }
-  .lpc-root .lp-band .ui-btn { width: 100%; }
-}
-@media (prefers-reduced-motion: reduce) { .lpc-root *, .lpc-root *::before, .lpc-root *::after { transition: none !important; } }
-    </style>
-    <div class="page-landing lpc-root">
-      <section class="lp-hero hr-hero">
-        <div class="ui-wrap">
-          <div class="lpc-hero-pane">
-            <div class="hr-hero-copy">
-              <span class="lpc-chip"><i class="ic ic-sparkle"></i>Free in early access, every feature</span>
-              <h1>All your people, <em>one calm place.</em></h1>
-              <p class="lp-lead">Records, time off, hiring, onboarding and reviews in one tidy workspace for teams of 5 to 500. Your data stays yours: export everything, any time.</p>
-              <div class="lp-cta" anvil:name="guest_cta">
-                <a class="ui-btn primary lg" href="#auth/signup">Start free with a sample company <i class="ic ic-arrow"></i></a>
-                <a class="ui-btn lg" href="#careers/larkspur">See a careers page</a>
-              </div>
-              <div class="lp-cta" anvil:name="member_cta">
-                <a class="ui-btn primary lg" href="#home">Open your workspace <i class="ic ic-arrow"></i></a>
-              </div>
-              <div class="lp-proof">
-                <span><i class="ic ic-check"></i>Set up in five minutes</span>
-                <span><i class="ic ic-check"></i>Works on your phone</span>
-                <span><i class="ic ic-check"></i>One-click full export</span>
-              </div>
+    <div class="page-landing ld">
+      <section class="ld-hero">
+        <div class="ui-wrap ld-top">
+          <h1>All your people, one calm place.</h1>
+          <div>
+            <p class="ld-lead">Records, time off, hiring and reviews for teams of 5 to 500. Ask who worked here on any day, and get the answer that was true that day.</p>
+            <div class="ld-cta" anvil:name="guest_cta">
+              <a class="ui-btn primary lg" href="#auth/signup">Start free with a sample company</a>
+              <a class="ui-btn lg" href="#careers/larkspur">See a careers page</a>
             </div>
-            <figure class="hr-hero-chart" aria-label="A sample company's org chart">
-              <div class="hr-hero-bar"><span class="hr-hero-dot"></span><b>Larkspur Studio</b><span class="muted">9 people · 1 open role</span></div>
-              <div class="lpc-tabs" aria-hidden="true"><span class="on">Org chart</span><span>Who's out</span><span>Hiring</span></div>
-              <anvil-component type="HR_Platform.Components.OrgChart" name="chart" prop:animate="true"></anvil-component>
-              <div class="lpc-needs" aria-hidden="true">
-                <div class="lpc-needs-h">Needs you <span class="lpc-badge">2</span></div>
-                <div class="lpc-li"><span class="lpc-av">MC</span><span><b>Mei Chen asked for 4 days</b><small>Mon 29 Jun to Fri 3 Jul, Canada Day skipped</small></span><span class="lpc-pill">Approve</span></div>
-                <div class="lpc-li"><span class="lpc-av sq"><i class="ic ic-book"></i></span><span><b>Read and acknowledge</b><small>Employee handbook</small></span><span class="lpc-pill">Open</span></div>
-              </div>
-              <figcaption class="fine-print">A sample company. Yours draws itself from who reports to whom.</figcaption>
-              <span class="lpc-fab" aria-hidden="true"><i class="ic ic-calendar"></i>Ask for time off</span>
-            </figure>
-          </div>
-          <div class="lpc-stats">
-            <div class="lpc-stat"><b>26</b><span>sample people fill every page before your real data goes in</span></div>
-            <div class="lpc-stat"><b>5 to 500</b><span>people per team, one profile each</span></div>
-            <div class="lpc-stat"><b>3</b><span>answers before an anonymous pulse result is shown</span></div>
-            <div class="lpc-stat"><b>1</b><span>file holds your whole company when you export it</span></div>
+            <div class="ld-cta" anvil:name="member_cta">
+              <a class="ui-btn primary lg" href="#home">Open your workspace</a>
+            </div>
           </div>
         </div>
-      </section>
-
-      <section class="lp-section" id="how">
-        <div class="ui-wrap">
-          <div class="lp-head"><div><p class="lpc-label">Set up</p><h2>Running in an afternoon, not a quarter</h2></div><p>Most HR tools take months to set up. This one starts with a sample company you can explore, then gets out of your way.</p></div>
-          <div class="lpc-steps-grid">
-            <div class="lp-steps">
-              <div class="ui-card lp-step"><h3>Create your workspace</h3><p class="muted">Name your company. A sample team of 26 people fills every page so you can try everything before your real data goes in.</p></div>
-              <div class="ui-card lp-step"><h3>Bring your people</h3><p class="muted">Paste your spreadsheet: names, titles, teams and managers are matched by column name, checked, then added in one go.</p></div>
-              <div class="ui-card lp-step"><h3>Invite everyone</h3><p class="muted">Each person gets a one-time link. They see their own record, ask for time off and sign policies from their phone.</p></div>
-            </div>
-            <div class="lpc-import" aria-hidden="true">
-              <p class="lpc-label">Import preview</p>
-              <h3>Columns matched by name</h3>
-              <div class="lpc-cols"><span>First name</span><span>Last name</span><span>Email</span><span>Job title</span><span>Team</span><span>Manager email</span></div>
-              <p>You see a preview and any problems before anyone is added.</p>
-              <div class="lpc-switch"><span>Start with the sample company</span><i></i></div>
+        <div class="ld-stage">
+          <anvil-component type="HR_Platform.Components.OrgModel" name="model"></anvil-component>
+          <div class="ui-wrap ld-time">
+            <div class="nd-glass ld-time-in">
+              <div class="ui-seg" role="group" aria-label="Look at the example company on another day">
+                <button type="button" anvil:name="y0" data-stop="0" anvil:on-dom:click="self.stop_click">Jan 2024</button>
+                <button type="button" anvil:name="y1" data-stop="1" anvil:on-dom:click="self.stop_click">Jan 2025</button>
+                <button type="button" anvil:name="y2" data-stop="2" anvil:on-dom:click="self.stop_click">Jan 2026</button>
+                <button type="button" class="on" anvil:name="y3" data-stop="3" anvil:on-dom:click="self.stop_click">Today</button>
+              </div>
+              <anvil-component type="Label" name="stop_text" prop:role='["ld-stop"]'></anvil-component>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><div><p class="lpc-label">Nine modules</p><h2>Everything HR does, in one record</h2></div><p>One profile per person, used by every part of the app. No copying between tools.</p></div>
-          <div class="lp-feats">
-            <div class="lp-feature"><span class="lpc-ico"><i class="ic ic-users"></i></span><h3>People and profiles</h3><p>Job, pay, personal details, documents and equipment, with a dated history of every change.</p></div>
-            <div class="lp-feature"><span class="lpc-ico"><i class="ic ic-org"></i></span><h3>A living org chart</h3><p>Drawn from reporting lines, with open roles shown where they will sit.</p></div>
-            <div class="lp-feature"><span class="lpc-ico"><i class="ic ic-calendar"></i></span><h3>Time off that adds up</h3><p>Allowances, working-day counts that skip weekends and holidays, one-tap approvals and a who's-out calendar.</p></div>
-            <div class="lp-feature"><span class="lpc-ico"><i class="ic ic-briefcase"></i></span><h3>Hiring</h3><p>A public careers page, a pipeline board, ratings and notes. Hire turns a candidate into an employee with onboarding ready.</p></div>
-            <div class="lp-feature"><span class="lpc-ico"><i class="ic ic-clipboard"></i></span><h3>Onboarding and offboarding</h3><p>Checklists from your templates, each task owned by HR, IT, the manager or the new hire, with due dates.</p></div>
-            <div class="lp-feature"><span class="lpc-ico"><i class="ic ic-target"></i></span><h3>Reviews, goals and kudos</h3><p>Self and manager reviews in cycles, goals with progress, kudos tied to your company values.</p></div>
-            <div class="lp-feature"><span class="lpc-ico"><i class="ic ic-smile"></i></span><h3>An honest pulse</h3><p>Anonymous eNPS: answers are stored without names and only shown once three people reply.</p></div>
-            <div class="lp-feature"><span class="lpc-ico"><i class="ic ic-book"></i></span><h3>Policies people actually read</h3><p>Your handbook in plain pages, with acknowledgements tracked. Change a policy and everyone is asked again.</p></div>
-            <div class="lp-feature"><span class="lpc-ico"><i class="ic ic-chart"></i></span><h3>Reports and payroll export</h3><p>Headcount, turnover, tenure, time off and the hiring funnel; a payroll file for any period, ready for your provider.</p></div>
+      <section class="nd-flow">
+        <div class="ui-wrap nd-split">
+          <div>
+            <h2>What changed since January?</h2>
+            <p class="ld-p">Every edit has the day it takes effect, so the app can rebuild the company on any date. Compare two days and get the list you'd otherwise piece together from three spreadsheets: who joined, who left, who moved, whose pay changed.</p>
+            <p class="ld-p">Choose your own columns for the full report, group it by team, and download it as a file.</p>
+          </div>
+          <figure class="ld-ledger">
+            <figcaption>Example: Larkspur Studio, 1 January 2026 to today</figcaption>
+            <dl>
+              <div><dt class="good">Joined</dt><dd><b>Jonah Reyes</b> Backend Engineer</dd></div>
+              <div><dt class="good">Joined</dt><dd><b>Hana Novak</b> Brand Designer</dd></div>
+              <div><dt class="bad">Left</dt><dd><b>Peter Lindqvist</b> Account Executive</dd></div>
+              <div><dt>Moved</dt><dd><b>Lena Fischer</b> Senior Engineer to Engineering Manager</dd></div>
+              <div><dt class="warn">Pay</dt><dd><b>Lena Fischer</b> 118,000 to 131,000 CAD a year (+11.0%)</dd></div>
+            </dl>
+          </figure>
+        </div>
+      </section>
+
+      <section class="nd-flow nd-tint">
+        <div class="ui-wrap nd-split ld-flip">
+          <figure class="ld-sum">
+            <figcaption>Example: Mei's vacation this year</figcaption>
+            <dl>
+              <div><dt>Yearly allowance</dt><dd>20</dd></div>
+              <div><dt>Started 2 July, so half the year counts</dt><dd>10</dd></div>
+              <div><dt>Corrected by HR: agreed when she signed</dt><dd>+2</dd></div>
+              <div><dt>Taken: one week, Canada Day skipped</dt><dd>-4</dd></div>
+              <div><dt>Taken: a Friday afternoon</dt><dd>-0.5</dd></div>
+              <div class="total"><dt>Left</dt><dd>7.5</dd></div>
+            </dl>
+          </figure>
+          <div>
+            <h2>Time off that adds up, and shows its sums</h2>
+            <p class="ld-p">Half days, part years, days carried over and corrections with a reason. Weekends and your holidays never count.</p>
+            <p class="ld-p">Before a manager approves, they see who else on the team is away on those days.</p>
           </div>
         </div>
       </section>
 
-      <section class="lp-section hr-fixed">
+      <section class="nd-flow" id="how">
         <div class="ui-wrap">
-          <div class="lp-head"><div><p class="lpc-label">Six complaints, six fixes</p><h2>Built from what people dislike about HR software</h2></div><p>We read the reviews of the big tools. These are the complaints that came up again and again, and what we did about each.</p></div>
-          <div class="hr-fix-list">
-            <div class="hr-fix"><p class="hr-fix-q">"Managers can see salaries they shouldn't."</p><p class="hr-fix-a">Pay is visible only to the person, the managers above them and HR. Personal details only to the person and HR. HR can preview the app as anyone to check.</p></div>
-            <div class="hr-fix"><p class="hr-fix-q">"Too many emails, I can't find what needs me."</p><p class="hr-fix-a">One "Needs you" list on your home page: approvals, reviews, onboarding tasks, policies and the pulse, in one place.</p></div>
-            <div class="hr-fix"><p class="hr-fix-q">"It took months to set up."</p><p class="hr-fix-a">A sample company to learn on, a spreadsheet import that checks your data first, and sensible defaults for leave, holidays and checklists.</p></div>
-            <div class="hr-fix"><p class="hr-fix-q">"The reports are rigid and we can't get our data out."</p><p class="hr-fix-a">Ready-made charts, CSV exports of people and payroll, and a full export of your whole company as one file.</p></div>
-            <div class="hr-fix"><p class="hr-fix-q">"The phone app is missing half the features."</p><p class="hr-fix-a">It's the same app on every screen, laid out for a phone first. Every page works at a phone's width.</p></div>
-            <div class="hr-fix"><p class="hr-fix-q">"Nobody can tell who changed what."</p><p class="hr-fix-a">Every change to a record is logged with who made it, when, and the date it takes effect.</p></div>
+          <h2>Running in an afternoon</h2>
+          <ol class="ld-steps">
+            <li><h3>Create your workspace</h3><p>A sample team of 26 people fills every page, so you can try everything before your real data goes in.</p></li>
+            <li><h3>Bring your people</h3><p>Paste your spreadsheet. Names, titles, teams and managers are matched by column, checked, then added in one go.</p></li>
+            <li><h3>Invite everyone</h3><p>Each person gets a one-time link. They see their own record, ask for time off and sign policies from their phone.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="nd-flow ld-tight">
+        <div class="ui-wrap">
+          <h2>One record per person, used everywhere</h2>
+          <div class="ld-rows">
+            <div class="ld-row"><i class="ic ic-users"></i><div><h3>People and profiles</h3><p>Job, pay, personal details, documents and equipment, with a dated history of every change.</p></div></div>
+            <div class="ld-row"><i class="ic ic-briefcase"></i><div><h3>Hiring</h3><p>A public careers page, a pipeline board, ratings and notes. Hire turns a candidate into an employee with onboarding ready.</p></div></div>
+            <div class="ld-row"><i class="ic ic-clipboard"></i><div><h3>Onboarding and offboarding</h3><p>Checklists from your templates, each task owned by HR, IT, the manager or the new hire. Access ends by itself after the last day.</p></div></div>
+            <div class="ld-row"><i class="ic ic-target"></i><div><h3>Reviews, goals and kudos</h3><p>Self and manager reviews in cycles, goals with progress, kudos tied to your company values.</p></div></div>
+            <div class="ld-row"><i class="ic ic-smile"></i><div><h3>An anonymous pulse</h3><p>Answers are stored without names and only shown once three people reply.</p></div></div>
+            <div class="ld-row"><i class="ic ic-book"></i><div><h3>Policies</h3><p>Your handbook in plain pages, with acknowledgements tracked. Change a policy and everyone is asked again.</p></div></div>
+            <div class="ld-row"><i class="ic ic-calendar"></i><div><h3>A calendar you can share</h3><p>Who's out, in Google, Outlook or Apple Calendar. Names and dates only, never the type of leave.</p></div></div>
+            <div class="ld-row"><i class="ic ic-chart"></i><div><h3>Payroll export</h3><p>One file for any period: pay as it stood, changes, paid and unpaid days off, half days counted.</p></div></div>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
+      <section class="nd-flow nd-tint">
         <div class="ui-wrap">
-          <div class="lp-head"><div><p class="lpc-label">Three views of one app</p><h2>Made for everyone in the company</h2></div></div>
-          <div class="hr-audience">
-            <div><h3>HR</h3><p class="muted">Keep one clean record per person, run onboarding, approvals, reviews and policies, and answer "how many people do we have?" in a second.</p></div>
-            <div><h3>Managers</h3><p class="muted">Approve time off in one tap, see who's out, write reviews and keep your team's goals moving, without asking HR for every number.</p></div>
-            <div><h3>Everyone else</h3><p class="muted">Find colleagues, see your balance, ask for time off, give kudos and sign the handbook from your phone.</p></div>
+          <h2>What people dislike about HR software, and what we did</h2>
+          <div class="ld-fixes">
+            <div class="ld-fix"><h3>Managers can see salaries they shouldn't.</h3><p>Pay is visible only to the person, the managers above them and HR. HR can preview the app as anyone to check.</p></div>
+            <div class="ld-fix"><h3>Custom reports for past dates are a struggle.</h3><p>Pick a day and the columns you need. Titles, teams and pay are the ones that were true that day.</p></div>
+            <div class="ld-fix"><h3>The balance is wrong and nobody knows why.</h3><p>Every balance shows what it is made of, and a correction needs a reason the person can read.</p></div>
+            <div class="ld-fix"><h3>It took months to set up.</h3><p>A sample company to learn on, a spreadsheet import that checks your data first, and sensible defaults.</p></div>
+            <div class="ld-fix"><h3>The phone app is missing half the features.</h3><p>It's the same app on every screen, and every page works at a phone's width.</p></div>
+            <div class="ld-fix"><h3>Nobody can tell who changed what.</h3><p>Every change is logged with who made it, when, and the date it takes effect.</p></div>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lpc-faq-grid">
-            <div class="lp-head"><p class="lpc-label">Six answers</p><h2>Questions</h2><p>Price, payroll, who sees pay, the pulse, your data and your phone.</p></div>
-            <div class="lp-faq">
-              <details><summary>Is it free?</summary><p>Yes, while we're in early access: every feature, no limits on people. When paid plans come, the price will be on this page, one simple per-person price with every module included.</p></details>
+      <section class="nd-flow">
+        <div class="ui-wrap ld-faq">
+          <h2>Questions</h2>
+          <div class="lp-faq">
+              <details><summary>Is it free?</summary><p><anvil-component type="Label" name="price_answer" prop:role='["hr-inline"]' prop:text="Yes, while we're in early access. Everything that is free today stays free for the accounts that use it."></anvil-component></p></details>
               <details><summary>Does it run payroll?</summary><p>No. Payroll is the most complained-about part of HR suites, so we don't pretend to do it. You get a clean payroll export for any period (pay, changes, paid and unpaid days off) to hand to your payroll provider or accountant.</p></details>
               <details><summary>Who can see my salary or personal details?</summary><p>Your pay: you, the managers above you and HR. Your personal details (address, phone, emergency contact, documents): you and HR. Colleagues see your name, job, team, work email and birthday (day and month only).</p></details>
               <details><summary>Are the pulse surveys really anonymous?</summary><p>Answers are stored without any link to who gave them; the app only records that you answered so it doesn't ask twice. Results stay hidden until at least three people answer.</p></details>
-              <details><summary>Can I get my data out?</summary><p>Any time. Settings has a one-click export of your whole company, and Reports has CSV files of people and payroll.</p></details>
+              <details><summary>Can I get my data out?</summary><p>Any time. Settings has a one-click export of your whole company, and Reports has CSV files of people and payroll. That stays free, always.</p></details>
               <details><summary>Does it work on my phone?</summary><p>Yes. It works in any modern browser, and you can add it to your home screen.</p></details>
-            </div>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
+      <section class="ld-end">
         <div class="ui-wrap">
-          <div class="lp-band">
-            <div><h2>See it with a real-looking company</h2><p>Sign up and your workspace starts with 26 sample people, open roles, reviews and requests to approve.</p></div>
-            <a class="ui-btn lg" href="#auth/signup" anvil:name="band_link">Start free</a>
-          </div>
+          <h2>See it with a company already inside</h2>
+          <p>Your workspace starts with 26 sample people, open roles, reviews and requests to approve. Remove them in one click.</p>
+          <a class="ui-btn primary lg" href="#auth/signup" anvil:name="band_link">Start free</a>
         </div>
       </section>
 

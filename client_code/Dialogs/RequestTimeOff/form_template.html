@@ -19,6 +19,11 @@
         <anvil-component type="TextBox" name="end_box" prop:role='["to-req-end"]'></anvil-component>
       </label>
     </div>
+    <div anvil:name="part_field">
+      <label class="ui-field"><span>How much of the day</span>
+        <anvil-component type="DropDown" name="part_drop"></anvil-component>
+      </label>
+    </div>
     <anvil-component type="Label" name="count_label" prop:role='["to-req-count"]' prop:text="Choose the first and last day to see how many working days it takes."></anvil-component>
     <label class="ui-field"><span>Note <em>(optional)</em></span>
       <anvil-component type="TextArea" name="note_box" prop:placeholder="Anything your manager should know, e.g. a family trip" prop:height="80"></anvil-component>

@@ -12,6 +12,10 @@
   <label class="ui-field st-type-color"><span>Colour</span>
     <div class="st-color-pick"><span class="hr-lv-dot" anvil:name="dot"></span><anvil-component type="DropDown" name="color_drop"></anvil-component></div>
   </label>
+  <div class="st-type-rules">
+    <anvil-component type="CheckBox" name="prorate_box" prop:text="Count part years: joiners and leavers get the share of the year they work"></anvil-component>
+    <label class="st-carry"><span>Unused days carried to next year, at most</span><anvil-component type="TextBox" name="carry_box"></anvil-component></label>
+  </div>
   <div class="st-type-actions">
     <anvil-component type="Button" name="save_button" prop:text="Save" prop:role='["btn", "btn-sm", "btn-primary", "ic-check", "st-type-save"]'></anvil-component>
     <anvil-component type="Button" name="delete_button" prop:text="Delete" prop:role='["btn", "btn-sm", "btn-ghost", "btn-icon", "ic-trash", "sr-text", "st-type-del"]'></anvil-component>

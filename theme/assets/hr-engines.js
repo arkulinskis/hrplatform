@@ -126,6 +126,62 @@
     return {count: data.nodes.length};
   };
 
+  /* The whole flat chart as a PNG at twice its size (never squeezed onto a page). Resolves true when saved. */
+  HR.orgPicture = function (json, name) {
+    var box = el('div', 'hr-org-shot', document.body);
+    HR.orgChart(box, json, {});
+    var s = box.querySelector('svg'), w = +s.getAttribute('width'), h = +s.getAttribute('height');
+    var bg = getComputedStyle(document.documentElement).getPropertyValue('--c-bg').trim() || '#fff';
+    s.querySelectorAll('*').forEach(function (n) {   // a picture has no stylesheet: write the looks into each part
+      var c = getComputedStyle(n);
+      n.setAttribute('style', ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'font-size', 'font-weight', 'font-family', 'opacity']
+        .map(function (k) { return k + ':' + c.getPropertyValue(k); }).join(';'));
+    });
+    s.setAttribute('xmlns', NS);
+    var url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)], {type: 'image/svg+xml'}));
+    box.remove();
+    return new Promise(function (done) {
+      var img = new Image();
+      img.onerror = function () { URL.revokeObjectURL(url); done(false); };
+      img.onload = function () {
+        var k = Math.min(2, 12000 / w, 12000 / h, Math.sqrt(6e7 / (w * h))), c = document.createElement('canvas'), g = c.getContext('2d');
+        c.width = Math.round(w * k); c.height = Math.round(h * k);
+        g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) {
+          if (!b) return done(false);
+          var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400); done(true);
+        }, 'image/png');
+      };
+      img.src = url;
+    });
+  };
+
+  /* ---------------------------------------------------------------- report table (many rows: too slow as components) */
+  HR.table = function (host, json) {
+    var d = parse(json); host.textContent = '';
+    if (!d) return;
+    var t = el('table', 'rp-table', host), hr = el('tr', '', el('thead', '', t)), tb = el('tbody', '', t), group = null;
+    d.head.forEach(function (h, i) { var th = el('th', isNum(d.keys[i]) ? 'num' : '', hr, h); th.scope = 'col'; });
+    var sums = {}; (d.groups || []).forEach(function (g) { sums[g.name] = g; });
+    d.rows.slice(0, 500).forEach(function (r) {
+      if (r.group && r.group !== group) {
+        group = r.group;
+        var gt = el('th', 'rp-group', el('tr', '', tb)), s = sums[group];
+        gt.colSpan = d.head.length; gt.scope = 'colgroup';
+        el('b', '', gt, group); el('span', '', gt, s.n + (s.n === 1 ? ' person' : ' people') + (s.pay ? ' · ' + s.pay + ' a year' : ''));
+      }
+      var tr = el('tr', '', tb);
+      r.cells.forEach(function (c, i) {
+        var td = el(i ? 'td' : 'th', isNum(d.keys[i]) ? 'num' : '', tr);
+        if (!i) { td.scope = 'row'; var a = el('a', '', td, c); a.href = '#person/' + encodeURIComponent(r.id); return; }
+        td.textContent = c === null || c === '' ? '-' : d.keys[i] === 'pay_year' ? Number(c).toLocaleString('en-CA') : c;
+      });
+    });
+  };
+  function isNum(k) { return /^(left:|used:|tenure|reports|pay_year)/.test(k); }
+
   /* ---------------------------------------------------------------- charts */
   HR.chart = function (host, kind, json, opts) {
     opts = opts || {};

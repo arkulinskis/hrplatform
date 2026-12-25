@@ -3,7 +3,7 @@ import datetime
 from anvil import *
 
 from ._anvil_designer import ReportsTemplate
-from ... import state
+from ... import pack, state
 
 
 def _top(rows):
@@ -96,7 +96,8 @@ def takeaways(d):
 
 
 class Reports(ReportsTemplate):
-    """#reports (HR only): headline numbers, nine charts each with a one-line takeaway, and CSV exports
+    """#reports (HR only): a report builder for any columns on any day (past days: the pack), what changed between two
+    days (the pack), headline numbers, nine charts each with a one-line takeaway, and CSV exports
     (people list with or without pay, payroll for any period)."""
 
     def __init__(self, args=(), **properties):
@@ -110,8 +111,191 @@ class Reports(ReportsTemplate):
         first = today.replace(day=1)
         last = (first.replace(day=28) + datetime.timedelta(days=4)).replace(day=1) - datetime.timedelta(days=1)
         self.start_box.text, self.end_box.text = first.isoformat(), last.isoformat()
+        self._csv = self._diff_csv = None
+        self._fields, self._group, self._filters = ["title", "department", "manager", "start_date"], "", {}
+        self.diff_part.visible = False
         if hr:
             self._load()
+            self._builder(today)
+
+    # ---- the report builder
+    def _builder(self, today):
+        o = state.call("report_options")
+        if o is None:
+            return
+        self._o = o
+        for box in (self.day_box, self.a_box, self.b_box):
+            state.set_control_attr(box, "type", "date")
+            state.set_control_attr(box, "max", o["today"])
+        state.live(self.count_text)
+        state.live(self.diff_line)
+        self._day = self.day_box.text = self.b_box.text = o["today"]
+        self.a_box.text = (today.replace(month=1, day=1) - datetime.timedelta(days=1)).isoformat()
+        self.field_panel.add_event_handler("x-field", self._field)
+        for key, box, label in (("department", self.f_dept, "All teams"), ("location", self.f_loc, "All locations"),
+                                ("employment_type", self.f_type, "All types")):
+            box.items = [(label, "")] + [(v, v) for v in o["filters"][key]]
+        self.group_box.items = [("Nothing", "")] + [(g["label"], g["key"]) for g in o["groups"]]
+        self._show_saved(o["saved"])
+        self._show_spec()
+        self._run()
+
+    def _spec(self):
+        return {"fields": self._fields, "group": self._group, "filters": self._filters}
+
+    def _show_spec(self):
+        on = self._fields
+        self.field_panel.items = [dict(f, on=f["key"] in on) for f in self._o["fields"] if f["key"] != "name"]
+        f = self._filters
+        for key, box in (("department", self.f_dept), ("location", self.f_loc), ("employment_type", self.f_type)):
+            box.selected_value = f.get(key) if f.get(key) in self._o["filters"][key] else ""
+        self.group_box.selected_value = self._group
+
+    def _run(self):
+        """False when the date is locked or wrong (the page keeps what it showed)."""
+        r = pack.call("run_report", self._spec(), self._day)
+        if r is None:
+            return False
+        self._csv = r
+        self.table.data = r
+        when = "today" if r["day"] == r["today"] else "on %s" % state.fmt_date(r["day"])
+        self.count_text.text = "%s %s%s" % (state.plural(r["count"], "person", "people"), when,
+                                           ". The page shows the first 500, the file has everyone." if r["count"] > 500 else "")
+        return True
+
+    def _field(self, key, on, **event_args):
+        have = [f["key"] for f in self._o["fields"]]
+        now = set(self._fields) | {key} if on else set(self._fields) - {key}
+        self._fields = [k for k in have if k in now]
+        self._run()
+
+    def _filter(self, key, value):
+        self._filters = {k: v for k, v in {**self._filters, key: value}.items() if v}
+        self._run()
+
+    @handle("f_dept", "change")
+    def f_dept_change(self, **event_args):
+        self._filter("department", self.f_dept.selected_value)
+
+    @handle("f_loc", "change")
+    def f_loc_change(self, **event_args):
+        self._filter("location", self.f_loc.selected_value)
+
+    @handle("f_type", "change")
+    def f_type_change(self, **event_args):
+        self._filter("employment_type", self.f_type.selected_value)
+
+    @handle("group_box", "change")
+    def group_box_change(self, **event_args):
+        self._group = self.group_box.selected_value or ""
+        self._run()
+
+    def _go_day(self, day):
+        before = self._day
+        if not day or day == before:
+            self.day_box.text = before
+            return
+        self._day = self.day_box.text = day
+        if not self._run():
+            self._day = self.day_box.text = before
+
+    @handle("day_box", "change")
+    def day_box_change(self, **event_args):
+        self._go_day(self.day_box.text)
+
+    @handle("q_today", "click")
+    def q_today_click(self, **event_args):
+        self._go_day(self._o["today"])
+
+    def _before(self, month_step):
+        """The last day before this month, quarter (3) or year (12)."""
+        d = datetime.date.today()
+        d = d.replace(month=(d.month - 1) // month_step * month_step + 1, day=1)
+        self._go_day((d - datetime.timedelta(days=1)).isoformat())
+
+    @handle("q_month", "click")
+    def q_month_click(self, **event_args):
+        self._before(1)
+
+    @handle("q_quarter", "click")
+    def q_quarter_click(self, **event_args):
+        self._before(3)
+
+    @handle("q_year", "click")
+    def q_year_click(self, **event_args):
+        self._before(12)
+
+    @handle("csv_button", "click")
+    def csv_button_click(self, **event_args):
+        if self._csv:
+            state.download_text(self._csv["csv"], self._csv["name"], "text/csv")
+            state.toast("Downloaded %s" % state.plural(self._csv["count"], "person", "people"), "ok")
+
+    # ---- saved reports
+    def _show_saved(self, saved, pick=""):
+        self._o["saved"] = saved
+        self.saved_box.items = [("Choose a saved report" if saved else "None yet", "")] + [(s["name"], s["name"]) for s in saved]
+        self.saved_box.selected_value = pick
+        self.forget_button.enabled = bool(pick)
+
+    @handle("saved_box", "change")
+    def saved_box_change(self, **event_args):
+        name = self.saved_box.selected_value
+        self.forget_button.enabled = bool(name)
+        hit = [s for s in self._o["saved"] if s["name"] == name]
+        if hit:
+            self._fields, self._group, self._filters = hit[0]["fields"], hit[0]["group"], hit[0]["filters"]
+            self.name_box.text = name
+            self._show_spec()
+            self._run()
+
+    @handle("name_box", "pressed_enter")
+    def name_box_pressed_enter(self, **event_args):
+        self.save_button_click()
+
+    @handle("save_button", "click")
+    def save_button_click(self, **event_args):
+        name = (self.name_box.text or "").strip()
+        r = pack.call("save_report", name, self._spec())
+        if r:
+            hit = [s["name"] for s in r["saved"] if s["name"].lower() == name.lower()]
+            self._show_saved(r["saved"], hit[0] if hit else "")
+            state.toast("Saved. It runs on whatever day you pick.", "ok")
+
+    @handle("forget_button", "click")
+    def forget_button_click(self, **event_args):
+        name = self.saved_box.selected_value
+        if name and confirm("Only the saved settings go. No records change.", title="Delete the report %s?" % name,
+                            buttons=[("Cancel", False), ("Delete", True)], role="app-dialog"):
+            r = state.call("delete_report", name)
+            if r:
+                self._show_saved(r["saved"])
+
+    # ---- what changed
+    @handle("diff_button", "click")
+    def diff_button_click(self, **event_args):
+        self.diff_button.enabled = False
+        try:
+            r = pack.call("compare_days", self.a_box.text, self.b_box.text, bool(self.diff_pay_box.checked))
+        finally:
+            self.diff_button.enabled = True
+        if r is None:
+            return
+        self._diff_csv = r
+        self.diff_part.visible = True
+        self.pay_col.visible = bool(self.diff_pay_box.checked)
+        net = r["after"] - r["before"]
+        self.diff_line.text = "From %d to %s (%s) between %s and %s." % (
+            r["before"], state.plural(r["after"], "person", "people"), "%+d" % net if net else "no change",
+            state.fmt_date(r["a"]), state.fmt_date(r["b"]))
+        for key, panel, count in (("joined", self.p_joined, self.n_joined), ("left", self.p_left, self.n_left),
+                                  ("moved", self.p_moved, self.n_moved), ("pay", self.p_pay, self.n_pay)):
+            panel.items, count.text = r[key], str(len(r[key]))
+
+    @handle("diff_csv", "click")
+    def diff_csv_click(self, **event_args):
+        if self._diff_csv:
+            state.download_text(self._diff_csv["csv"], self._diff_csv["name"], "text/csv")
 
     def _load(self):
         d = state.call("get_reports")

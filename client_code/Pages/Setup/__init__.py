@@ -17,6 +17,10 @@ class Setup(SetupTemplate):
         joining = bool(args) and args[0] == "join"
         self.create_part.visible = not joining
         self.join_part.visible = joining
+        ended = (state.me() or {}).get("left_company")
+        if ended:
+            self.create_msg.text = "Your access to %s ended on your last day. You can join another company or start a new one here." % ended
+            self.create_msg.visible = True
         self.currency_box.items = CURRENCIES
         self.currency_box.selected_value = "CAD"
         if joining and not self._code:

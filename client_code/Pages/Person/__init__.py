@@ -168,6 +168,7 @@ class Person(PersonTemplate):
         self.time_locked.visible = not team
         self.bal_panel.items = p["balances"]
         self.bal_panel.visible = team
+        self.adjust_button.visible = p["can_admin"] and any(not b["unlimited"] for b in p["balances"])
         self.time_link.visible = p["is_me"] or state.is_hr() or state.is_manager()
         self.goals_locked.visible = not team
         self.goals_box.visible = team
@@ -213,6 +214,13 @@ class Person(PersonTemplate):
     @handle("edit_notes_button", "click")
     def edit_notes_button_click(self, **event_args):
         self._edit("notes")
+
+    @handle("adjust_button", "click")
+    def adjust_button_click(self, **event_args):
+        from ...Dialogs.AdjustBalance import AdjustBalance
+        if alert(AdjustBalance(person=self._p), buttons=[], role="app-dialog"):
+            state.toast("Balance corrected", "ok")
+            self._reload()
 
     @handle("invite_button", "click")
     def invite_button_click(self, **event_args):

@@ -18,6 +18,8 @@ class RequestTimeOff(RequestTimeOffTemplate):
         super().__init__(**properties)
         state.set_control_attr(self.start_box, "type", "date")
         state.set_control_attr(self.end_box, "type", "date")
+        self.part_drop.items = [("The whole day", ""), ("The morning (half a day)", "am"), ("The afternoon (half a day)", "pm")]
+        self.part_field.visible = False
         self.person_field.visible = state.is_hr()
         if state.is_hr():
             r = anvil.server.call("list_people")
@@ -57,13 +59,15 @@ class RequestTimeOff(RequestTimeOffTemplate):
         a, b = (self.start_box.text or "").strip(), (self.end_box.text or "").strip()
         if a and (not b or b < a):
             self.end_box.text = b = a
+        self.part_field.visible = bool(a) and a == b   # half days are for a single date
         if not (a and b):
             self._days = 0
             self.count_label.text = "Choose the first and last day to see how many working days it takes."
             self.count_label.role = ["to-req-count"]
             return
         n = state.call_quiet("count_days", a, b)
-        self._days = n or 0
+        n = (n or 0) * (0.5 if self._part() else 1)
+        self._days = n
         left = self._left()
         if not n:
             self.count_label.text = "Those dates are all weekends or holidays, so there's nothing to take."
@@ -94,6 +98,14 @@ class RequestTimeOff(RequestTimeOffTemplate):
     def start_box_change(self, **event_args):
         self._update_count()
 
+    def _part(self):
+        a, b = (self.start_box.text or "").strip(), (self.end_box.text or "").strip()
+        return (self.part_drop.selected_value or "") if a and a == b else ""
+
+    @handle("part_drop", "change")
+    def part_drop_change(self, **event_args):
+        self._update_count()
+
     @handle("end_box", "change")
     def end_box_change(self, **event_args):
         self._update_count()
@@ -119,7 +131,7 @@ class RequestTimeOff(RequestTimeOffTemplate):
         self.send_button.enabled = False
         try:
             r = anvil.server.call("request_time_off", self.type_drop.selected_value, a, b,
-                                  self.note_box.text or "", emp)
+                                  self.note_box.text or "", emp, self._part())
         finally:
             self.send_button.enabled = True
         if not r.get("ok"):

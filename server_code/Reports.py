@@ -184,7 +184,8 @@ def _spec(company, spec):
     known = [f["key"] for f in _fields(company)]
     keys = [k for k in (spec.get("fields") or []) if k in known]
     keys = ["name"] + [k for k in dict.fromkeys(keys) if k != "name"]
-    given = spec.get("filters") if isinstance(spec.get("filters"), dict) else {}
+    given = spec.get("filters")
+    given = given if isinstance(given, dict) else {}
     return {"fields": keys[:24], "group": spec.get("group") if spec.get("group") in GROUPS else "",
             "filters": {k: C.text(given.get(k), 60) for k in FILTERS if given.get(k)}}
 

@@ -127,7 +127,8 @@
         <div anvil:name="time_part">
           <div anvil:name="time_locked" class="hr-lock"><i class="ic ic-lock"></i>Time off balances are visible to this person, their managers and HR.</div>
           <anvil-component type="RepeatingPanel" name="bal_panel" prop:item_template="HR_Platform.Items.BalanceCard" prop:role='["hr-bal-grid"]'></anvil-component>
-          <p class="hr-section"><a class="ui-btn" href="#timeoff" anvil:name="time_link"><i class="ic ic-calendar"></i>Open time off</a></p>
+          <div class="ui-row hr-section"><a class="ui-btn" href="#timeoff" anvil:name="time_link"><i class="ic ic-calendar"></i>Open time off</a>
+            <anvil-component type="Button" name="adjust_button" prop:text="Correct a balance" prop:role='["btn", "ic-edit"]'></anvil-component></div>
         </div>
 
         <div anvil:name="goals_part">

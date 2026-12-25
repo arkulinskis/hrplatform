@@ -19,6 +19,18 @@ class LeaveRow(LeaveRowTemplate):
         self.dot.classes["lv-" + (it.get("color") or "slate")] = True
         state.badge(self.status, it.get("status") or "pending")
         self.when.text = "%s · %s" % (state.date_range(it.get("start"), it.get("end")), state.days(it.get("days")))
+        if it.get("part"):
+            self.when.text += {"am": " (morning)", "pm": " (afternoon)"}.get(it["part"], "")
+        if it.get("clash") is not None:
+            names, n = it["clash"], it.get("clash_n") or 0
+            self.clash.visible = bool(it.get("team"))
+            if n:
+                self.clash.text = "Also out from %s then: %s%s. The team is %s." % (
+                    it["team"], ", ".join(names), " and %d more" % (n - len(names)) if n > len(names) else "",
+                    state.plural(it.get("team_size") or 0, "person", "people"))
+                self.clash.role = ["to-clash", "to-warn"]
+            else:
+                self.clash.text = "Nobody else in %s is out then." % it.get("team")
         if it.get("note"):
             self.note.text, self.note.visible = "“%s”" % it["note"], True
         bits = []

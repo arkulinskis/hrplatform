@@ -20,7 +20,15 @@ class BalanceCard(BalanceCardTemplate):
         self.left.text, self.unit.text = "%g" % it["left"], " left" if it["left"] != 1 else " left"
         self.meta.text = "%s used of %g" % (state.days(it["used"]), it["allowance"]) + (
             " · %s waiting" % state.days(it["pending"]) if it["pending"] else "")
-        used = min(100, 100.0 * it["used"] / allow)
+        why = []
+        if it.get("base", 0) != it.get("full", 0):
+            why.append("%s for the part of the year worked" % state.days(it["base"]))
+        if it.get("carried"):
+            why.append("%s from last year" % state.days(it["carried"]))
+        if it.get("adjusted"):
+            why.append("%+g corrected by HR" % it["adjusted"])
+        self.why.text, self.why.visible = "Includes " + ", ".join(why), bool(why)
+        used = max(0, min(100, 100.0 * it["used"] / allow))
         pend = min(100 - used, 100.0 * it["pending"] / allow)
         self.bar_used.style["width"] = "%g%%" % used
         self.bar_pending.style["width"] = "%g%%" % pend

@@ -1,6 +1,6 @@
 <anvil-form layout="HR_Platform.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="ui-wrap">
+    <div class="ui-wrap hm">
       <div class="hr-hello">
         <div>
           <anvil-component type="Label" name="hello" prop:role='["page-title"]' prop:text="Hello"></anvil-component>
@@ -23,7 +23,7 @@
 
       <div class="hr-cols hr-section">
         <div>
-          <section class="hr-panel">
+          <section class="hr-panel hm-needs">
             <h2 class="hr-h"><i class="ic ic-inbox"></i>Needs you <anvil-component type="Label" name="needs_count" prop:role='["badge", "badge-brand"]'></anvil-component></h2>
             <anvil-component type="RepeatingPanel" name="needs_panel" prop:item_template="HR_Platform.Items.NeedRow" prop:role='["hr-needs"]'></anvil-component>
             <div class="hr-caught-up" anvil:name="no_needs"><i class="ic ic-check"></i><div><b>You're all caught up.</b><span class="muted">Approvals, reviews, tasks and policies to read will show up here.</span></div></div>

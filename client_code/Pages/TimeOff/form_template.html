@@ -52,6 +52,22 @@
         <div class="hr-panel to-cal">
           <anvil-component type="HR_Platform.Components.MonthCalendar" name="cal"></anvil-component>
         </div>
+        <section class="to-feed" aria-labelledby="to-feed-h">
+          <h2 class="hr-h" id="to-feed-h">See it in your own calendar</h2>
+          <p class="hr-lede">A private address for Google Calendar, Outlook or Apple Calendar (add calendar, from URL). It shows names, dates and holidays, never the type of leave. Anyone with the address can read it, so share it only with colleagues.</p>
+          <div anvil:name="feed_on" class="to-feed-on">
+            <div class="ui-seg" role="group" aria-label="Whose time off">
+              <button type="button" class="on" anvil:name="feed_all" anvil:on-dom:click="self.feed_all_click">Everyone</button>
+              <button type="button" anvil:name="feed_team" anvil:on-dom:click="self.feed_team_click">My team</button>
+            </div>
+            <anvil-component type="TextBox" name="feed_box"></anvil-component>
+            <anvil-component type="Button" name="feed_copy" prop:text="Copy" prop:role='["btn", "ic-copy"]'></anvil-component>
+            <anvil-component type="Button" name="feed_new" prop:text="Replace the address" prop:role='["btn", "btn-ghost"]'></anvil-component>
+            <anvil-component type="Button" name="feed_off" prop:text="Turn off" prop:role='["btn", "btn-ghost"]'></anvil-component>
+          </div>
+          <anvil-component type="Button" name="feed_make" prop:text="Get my calendar address" prop:role='["btn", "ic-link"]'></anvil-component>
+          <p class="fine-print">Google and Outlook check for news every few hours, so a new day off can take a while to appear.</p>
+        </section>
         <section class="hr-section">
           <h2 class="hr-h">Who's out</h2>
           <anvil-component type="Label" name="out_count" prop:role='["fine-print", "to-out-count"]'></anvil-component>
