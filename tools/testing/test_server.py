@@ -413,6 +413,41 @@ as_user(eve)
 for fn, args in [("run_report", ({},)), ("report_options", ()), ("compare_days", (long_ago,)), ("save_report", ("X1", {})),
                  ("delete_report", ("X1",)), ("org_chart", (long_ago,)), ("adjust_balance", (priya["id"], vac["id"], 1, "why"))]:
     assert denied(fn, *args), fn
+# the company's own fields
+as_user(eve)
+for fn, args in [("list_fields", ()), ("save_field", (None, {})), ("delete_field", ("x",)), ("save_custom", ("x", {}))]:
+    assert denied(fn, *args), fn
+as_user(hr)
+bad(call("save_field", None, {"label": "Pay rate"})); bad(call("save_field", None, {"label": "Size", "type": "choice", "choices": "S"}))
+ok(call("save_field", None, {"label": "Size", "type": "choice", "choices": "S, M, L", "see": ["person", "manager"]}))
+ok(call("save_field", None, {"label": "Risk note", "type": "text", "see": []}))
+fl = ok(call("save_field", None, {"label": "Budget", "type": "number", "see": ["manager"]}))["fields"]
+size, risk, bud = [f["id"] for f in fl]
+evee = T.employees.get(user=eve)
+bad(call("save_custom", evee.get_id(), {size: "XXL"})); bad(call("save_custom", evee.get_id(), {bud: "lots"}))
+ok(call("save_custom", evee.get_id(), {size: "m", risk: "keep an eye", bud: "1234567.5"}))
+assert [f["text"] for f in call("get_person", evee.get_id())["person"]["custom"]] == ["M", "keep an eye", "1234567.5"]
+as_user(eve)
+mine = call("get_person", evee.get_id())["person"]
+assert [f["label"] for f in mine["custom"]] == ["Size"], "the person sees only what is shared with them"
+assert "Risk note" not in json.dumps(mine) and "keep an eye" not in json.dumps(mine) and "Budget" not in json.dumps(mine)
+as_user(hr)
+r = ok(call("run_report", {"fields": ["cf:" + size, "cf:" + bud], "group": "cf:" + size}))
+assert r["head"] == ["Name", "Size", "Budget"] and any(g["name"] == "M" for g in r["groups"])
+r = ok(call("run_report", {"fields": ["cf:" + size]}, (now.date() - dt.timedelta(days=1)).isoformat()))
+assert all(x["cells"][1] == "" for x in r["rows"]), "yesterday nobody had a size"
+ok(call("save_field", size, {"label": "T-shirt", "type": "choice", "choices": ["S", "M", "L", "XL"], "see": ["person"]}))
+bad(call("save_field", size, {"label": "T-shirt", "type": "number"}))
+assert T.changes.search(employee=evee, kind="custom", field="T-shirt")
+assert "T-shirt" in ok(call("export_people_csv"))["csv"].splitlines()[0]
+csv_ = "First name,Email,T-shirt\nNew,new1@acme.example,L\nWrong,new2@acme.example,Huge\nEve,%s,XL\n" % evee["work_email"]
+prev = ok(call("import_people", csv_, False))
+assert prev["problems"] == 1 and prev["updates"] == 1 and "T-shirt" in prev["mapped"]
+imp = ok(call("import_people", csv_, True))
+assert imp["added"] == 1 and imp["updated"] == 1 and imp["skipped"] == 1
+assert T.employees.get(work_email="new1@acme.example")["custom"][size] == "L" and evee["custom"][size] == "XL"
+ok(call("delete_field", risk))
+assert risk not in evee["custom"] and not T.changes.search(employee=evee, field="Risk note")
 # re-org planner: private drafts, consequences, carried out on a day
 as_user(eve)
 for fn, args in [("list_plans", ()), ("new_plan", ()), ("get_plan", ("x",)), ("plan_move", ("x", "y", {})), ("plan_undo", ("x", "y")),

@@ -242,6 +242,8 @@ def full(e, cx):
     d["can_edit_job"] = cx.is_admin
     d["can_admin"] = cx.is_admin
     d["can_team"] = can_team(cx, e)
+    from . import Fields
+    d["custom"] = Fields.visible(cx, e)
     if priv:
         d.update(personal_email=e["personal_email"] or "", phone=e["phone"] or "", birthday=C.iso(e["birthday"]),
                  address=e["address"] or "", emergency=dict(e["emergency"] or {}), first_name=e["first_name"] or "",
@@ -492,7 +494,9 @@ def export_company():
     """Everything the company has, as JSON text (no lock-in). The browser saves it as a file."""
     cx = ctx()
     require_admin(cx)
-    out: dict = {"company": company_dict(cx.company), "exported": C.iso(C.now()), "tables": {}}
+    from . import Fields
+    out: dict = {"company": company_dict(cx.company), "own_fields": Fields.all_fields(cx.company),
+                 "exported": C.iso(C.now()), "tables": {}}
     for t in EXPORT_TABLES:
         rows = []
         for r in getattr(app_tables, t).search(company=cx.company):

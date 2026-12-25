@@ -55,8 +55,11 @@ def get_person(emp_id):
     d["goals"] = Perform.goals_for(e) if d["can_team"] else []
     d["kudos"] = Perform.kudos_for(cx.company, e)[:6]
     if d["can_private"]:
-        d["history"] = [W.change_dict(r) for r in
-                        app_tables.changes.search(tables.order_by("when", ascending=False), employee=e)[:80]]
+        rows = list(app_tables.changes.search(tables.order_by("when", ascending=False), employee=e)[:120])
+        if not cx.is_admin:   # nothing about fields only HR (or only managers) may see
+            seen = {f["label"] for f in d["custom"]}
+            rows = [r for r in rows if r["kind"] != "custom" or r["field"] in seen]
+        d["history"] = [W.change_dict(r) for r in rows[:80]]
         d["files"] = [_file(f) for f in app_tables.files.search(tables.order_by("created", ascending=False), employee=e)]
         d["assets"] = [_asset(a) for a in app_tables.assets.search(employee=e)]
     else:
@@ -112,7 +115,7 @@ def _clean(cx, e, field, value):
             raise ValueError("Pay rate must be a number.")
         if n < 0 or n > 100000000:
             raise ValueError("That pay rate looks wrong.")
-        return n, "%g" % n
+        return n, ("%.2f" % n).rstrip("0").rstrip(".")   # %g would round 1,234,567
     if field == "pay_period":
         v = value if value in ("year", "hour", "month") else "year"
         return v, v
@@ -266,7 +269,11 @@ def import_people(csv_text, commit=False):
     rows = [r for r in reader if any(c.strip() for c in r)]
     if len(rows) < 2:
         return C.fail("Add a header row and at least one person.")
-    header = [IMPORT_COLUMNS.get(h.strip().lower().replace("_", " ")) for h in rows[0]]
+    from . import Fields
+    own = {"cf:" + f["id"]: f for f in Fields.all_fields(cx.company)}
+    named = {f["label"].lower(): k for k, f in own.items()}
+    header = [IMPORT_COLUMNS.get(h.strip().lower().replace("_", " ")) or named.get(h.strip().lower()) for h in rows[0]]
+    fills = any(h in own for h in header)
     if "first_name" not in header and "full_name" not in header:
         return C.fail("No 'First name' (or 'Name') column found. Headers found: %s" % ", ".join(rows[0][:12]))
     existing = {(e["work_email"] or "").lower() for e in app_tables.employees.search(company=cx.company)}
@@ -283,25 +290,43 @@ def import_people(csv_text, commit=False):
         mail = d.get("work_email", "").lower()
         if mail and "@" not in mail:
             issues.append("bad email")
-        if mail and (mail in existing or mail in seen):
+        update = fills and bool(mail) and mail in existing and mail not in seen   # already here: only your own fields are filled in
+        if mail and not update and (mail in existing or mail in seen):
             issues.append("email already in use")
         seen.add(mail)
         for f in ("start_date", "birthday"):
             if d.get(f) and _date(d[f]) is False:
                 issues.append("%s not YYYY-MM-DD" % f.replace("_", " "))
+        for k in own:
+            try:
+                Fields.clean(own[k], d.get(k))
+            except ValueError as err:
+                issues.append(str(err).rstrip("."))
         problems += 1 if issues else 0
         preview.append({"line": i, "name": (d.get("first_name", "") + " " + d.get("last_name", "")).strip(),
                         "email": d.get("work_email", ""), "title": d.get("title", ""),
-                        "department": d.get("department", ""), "issues": ", ".join(issues), "data": d})
+                        "department": d.get("department", ""), "issues": ", ".join(issues), "data": d, "update": update})
+        if update and not issues:
+            preview[-1]["title"] = "Already here: fills in your own fields"
     if not commit:
         return C.ok(rows=[{k: v for k, v in p.items() if k != "data"} for p in preview], problems=problems,
-                    total=len(preview), mapped=[h for h in header if h])
-    added, by_mail = [], {}
+                    total=len(preview), mapped=[own[h]["label"] if h in own else h for h in header if h],
+                    updates=len([p for p in preview if p["update"] and not p["issues"]]))
+    added, by_mail, updated = [], {}, 0
     for p in preview:
         if p["issues"]:
             continue
+        mine = {k[3:]: v for k, v in p["data"].items() if k in own}
+        if p["update"]:
+            e = next((x for x in app_tables.employees.search(company=cx.company)
+                      if (x["work_email"] or "").lower() == p["data"]["work_email"].lower()), None)
+            if e is not None and Fields.set_values(cx, e, {k: v for k, v in mine.items() if v}, C.now().date()):
+                updated += 1
+            continue
         try:
             e = _new_person(cx, p["data"])
+            if mine:
+                e["custom"] = {k: v for k, v in ((k, Fields.clean(own["cf:" + k], x)) for k, x in mine.items()) if v is not None}
         except ValueError:
             continue
         added.append((e, p["data"].get("manager_email", "").lower()))
@@ -313,7 +338,7 @@ def import_people(csv_text, commit=False):
     for e, m in added:
         if m and m in by_mail and by_mail[m] != e:
             e["manager"] = by_mail[m]
-    return C.ok(added=len(added), skipped=len(preview) - len(added))
+    return C.ok(added=len(added), updated=updated, skipped=len([p for p in preview if p["issues"]]))
 
 
 @anvil.server.callable(require_user=True)

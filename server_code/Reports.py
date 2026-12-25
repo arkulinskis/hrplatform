@@ -104,6 +104,9 @@ def export_people_csv(include_pay=False):
             "Employment type", "Status", "Start date", "End date"]
     if include_pay:
         head += ["Pay rate", "Pay period", "Currency", "Pay effective"]
+    from . import Fields
+    own = Fields.all_fields(cx.company)
+    head += [f["label"] for f in own]
     rows = [head]
     for e in sorted(app_tables.employees.search(company=cx.company), key=lambda e: W.name(e).lower()):
         r = [e["first_name"], e["last_name"], e["preferred_name"], e["work_email"], e["title"], e["department"],
@@ -111,7 +114,7 @@ def export_people_csv(include_pay=False):
              C.iso(e["start_date"]), C.iso(e["end_date"])]
         if include_pay:
             r += [e["pay_rate"], e["pay_period"], e["pay_currency"], C.iso(e["pay_effective"])]
-        rows.append(r)
+        rows.append(r + [_safe(Fields.show(f, (e["custom"] or {}).get(f["id"]))) for f in own])
     return C.ok(csv=_csv(rows), name=cx.company["slug"] + "-people.csv", count=len(rows) - 1)
 
 
@@ -169,13 +172,19 @@ STATUS_TEXT = {"active": "Active", "leave": "On leave"}
 
 
 def _fields(company):
-    from . import Leave
+    from . import Fields, Leave
     out = [{"key": k, "label": label} for k, label in FIELDS]
     for t in Leave.types(company):
         if not t["unlimited"]:
             out.append({"key": "left:" + t["id"], "label": t["name"] + " days left"})
         out.append({"key": "used:" + t["id"], "label": t["name"] + " days taken"})
-    return out
+    return out + [{"key": "cf:" + f["id"], "label": f["label"]} for f in Fields.all_fields(company)]
+
+
+def _own_groups(company):
+    """The company's own fields it makes sense to group by."""
+    from . import Fields
+    return {"cf:" + f["id"]: f["label"] for f in Fields.all_fields(company) if f["type"] in ("choice", "yesno", "text")}
 
 
 def _spec(company, spec):
@@ -186,7 +195,7 @@ def _spec(company, spec):
     keys = ["name"] + [k for k in dict.fromkeys(keys) if k != "name"]
     given = spec.get("filters")
     given = given if isinstance(given, dict) else {}
-    return {"fields": keys[:24], "group": spec.get("group") if spec.get("group") in GROUPS else "",
+    return {"fields": keys[:24], "group": spec.get("group") if spec.get("group") in GROUPS or spec.get("group") in _own_groups(company) else "",
             "filters": {k: C.text(given.get(k), 60) for k in FILTERS if given.get(k)}}
 
 
@@ -212,7 +221,8 @@ def report_options():
 
     def values(key):
         return sorted({e[key] for e in every if e[key]})
-    return {"fields": _fields(cx.company), "groups": [{"key": g, "label": dict(FIELDS)[g]} for g in GROUPS],
+    return {"fields": _fields(cx.company), "groups": [{"key": g, "label": dict(FIELDS)[g]} for g in GROUPS]
+            + [{"key": k, "label": v} for k, v in _own_groups(cx.company).items()],
             "filters": {k: values(k) for k in FILTERS}, "saved": _saved(cx.company), "today": today.isoformat(),
             "first": min(starts + [today]).isoformat(), "locked": not W.pack_unlocked(cx), "gate": Lifetime.gate_on(),
             "free_saved": FREE_SAVED}
@@ -233,7 +243,8 @@ def run_report(spec, day=None):
     if on < today and not W.pack_unlocked(cx):
         return W.pack_locked("Reports on a past date")
     spec = _spec(cx.company, spec)
-    from . import Leave
+    from . import Fields, Leave
+    own = [f for f in Fields.all_fields(cx.company) if "cf:" + f["id"] in spec["fields"] + [spec["group"]]]
     tl = AsOf.Timeline(cx.company)
     people = tl.employed(on)
     labels = {f["key"]: f["label"] for f in _fields(cx.company)}
@@ -268,6 +279,8 @@ def run_report(spec, day=None):
                     pay="" if rate is None else "%s %s per %s" % ("{:,.2f}".format(rate).replace(".00", ""), cur,
                                                                  tl.value(e, "pay_period", on) or "year"),
                     pay_year=round(yearly) if yearly is not None else None)
+        for f in own:
+            base["cf:" + f["id"]] = tl.custom(e, f, on)
         if leave:
             i = e.get_id()
             for b in Leave.balances(e, on.year, None if on == today else on, lt, reqs.get(i, []), adj.get(i, [])):

@@ -41,7 +41,7 @@ class Timeline:
         for r in app_tables.changes.search(company=company):
             e = r["employee"]
             if e is not None and r["effective"] is not None:
-                self._log.setdefault((e.get_id(), r["field"]), []).append(
+                self._log.setdefault((e.get_id(), ("cf:" if r["kind"] == "custom" else "") + r["field"]), []).append(
                     (r["effective"], C.iso(r["when"]) or "", r["old"] or "", r["new"] or ""))
         for rows in self._log.values():
             rows.sort()
@@ -61,6 +61,16 @@ class Timeline:
         if text == "(none)":
             text = ""
         return number(text) if field == "pay_rate" else text
+
+    def custom(self, e, field, day):
+        """One of the company's own fields (Fields.all_fields) as text on that day."""
+        from . import Fields
+        rows = self._log.get((e.get_id(), "cf:" + field["label"]), [])
+        if not any(r[0] > day for r in rows):
+            return Fields.show(field, (e["custom"] or {}).get(field["id"]))
+        before = [r for r in rows if r[0] <= day]
+        text = before[-1][3] if before else rows[0][2]
+        return "" if text == "(empty)" else text
 
     def status(self, e, day):
         """'' when not employed on that day, else active or leave ('onboarding' only for people yet to start)."""
