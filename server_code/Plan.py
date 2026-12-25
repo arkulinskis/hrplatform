@@ -244,11 +244,11 @@ def _view(cx, p):
         all0, all1 = len(_below(now, i)) if i in now else 0, len(_below(then, i)) if i in then else 0
         managers.append({"id": i, "name": then[i]["name"], "before": x, "after": y, "all0": all0, "all1": all1,
                          "changed": (x, all0) != (y, all1)})
-    managers.sort(key=lambda m: (not m["changed"], -m["after"], m["name"].lower()))
+    managers.sort(key=lambda m: (not m["changed"], -b["direct"].get(m["id"], 0), str(m["name"]).lower()))
     out = _head(cx, p)
     out.update(today=dict(_nodes(now), company=company["name"]),
                draft=dict(_nodes(then, moved, roles), company=company["name"]),
-               changes=_changes(now, then, moved),
+               changes=(p["result"] or {}).get("changes", []) if p["status"] == "applied" else _changes(now, then, moved),
                roles=[{"id": r["id"], "title": r["title"], "department": r.get("department") or "", "pay": r.get("pay"),
                        "manager": r["manager"], "manager_name": then[r["manager"]]["name"] if r["manager"] else ""} for r in roles],
                gone=len([i for i in d["moves"] if i not in now]),
@@ -438,7 +438,7 @@ def schedule_plan(plan_id, day):
         return W.pack_locked("Carrying out a re-org plan")
     p.update(status="scheduled", apply_on=on, by_name=W.name(cx.me), updated=C.now())
     run_due(cx.company)
-    return _view(cx, p)
+    return _view(cx, _plan(cx, plan_id) or p)   # read again: today's plan has just been carried out
 
 
 @anvil.server.callable(require_user=True)
@@ -485,7 +485,7 @@ def _carry_out(p):
             break
         skipped.append("%s keeps their manager: the planned one now reports to them." % then[bad]["name"])
         then[bad]["manager"] = now[bad]["manager"]
-    n = 0
+    told, n = _changes(now, then, [i for i in moved if any(now[i][f] != then[i][f] for f in FIELDS)]), 0
     for i in sorted(moved):
         e, vals = then[i]["row"], {}
         for f in FIELDS:
@@ -509,7 +509,8 @@ def _carry_out(p):
                                 salary_range="" if r.get("pay") is None else AsOf.money(r["pay"], cur),
                                 hiring_manager=now[boss]["row"] if boss in now else None, status="draft",
                                 created=C.now(), is_demo=bool(p["is_demo"]))
-    p.update(status="applied", updated=C.now(), result={"moved": n, "roles": len(d["roles"]), "skipped": skipped[:40]})
+    p.update(status="applied", updated=C.now(), result={"moved": n, "roles": len(d["roles"]), "skipped": skipped[:40],
+                                                               "changes": told[:300]})
 
 
 def sample(company, me, emp):

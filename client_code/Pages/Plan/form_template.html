@@ -1,0 +1,90 @@
+<anvil-form layout="HR_Platform.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap org-page pl-page">
+      <div class="ui-empty" anvil:name="missing"><i class="ic ic-org"></i><h3>This draft isn't here</h3><anvil-component type="Label" name="missing_text"></anvil-component><p><a href="#plans">Back to re-org plans</a></p></div>
+      <div anvil:name="body">
+        <div class="ui-page-head">
+          <div><p class="pl-back"><a href="#plans">Re-org plans</a></p>
+            <h1><anvil-component type="Label" name="title" prop:role='["hr-inline"]'></anvil-component></h1>
+            <anvil-component type="Label" name="sub" prop:role='["hr-sub"]'></anvil-component></div>
+          <div class="ui-row">
+            <div class="ui-seg" role="group" aria-label="What the model shows" anvil:name="seg">
+              <button type="button" anvil:name="v_today" anvil:on-dom:click="self.v_today_click">Today</button>
+              <button type="button" class="on" anvil:name="v_draft" anvil:on-dom:click="self.v_draft_click">Draft</button>
+            </div>
+            <anvil-component type="DropDown" name="more_box"></anvil-component>
+          </div>
+        </div>
+        <anvil-component type="Label" name="banner" prop:role='["org-past"]' prop:visible="false"></anvil-component>
+
+        <div class="org-split">
+          <aside class="org-side" aria-label="Move someone">
+            <label class="ui-field"><span>Who moves?</span><anvil-component type="DropDown" name="find_box"></anvil-component></label>
+            <div class="pl-edit" anvil:name="edit_part">
+              <anvil-component type="Label" name="sel_name" prop:role='["org-sel-name"]'></anvil-component>
+              <anvil-component type="Label" name="sel_sub" prop:role='["hr-sub"]'></anvil-component>
+              <label class="ui-field"><span>Reports to</span><anvil-component type="DropDown" name="boss_box"></anvil-component></label>
+              <label class="ui-field"><span>Team</span><anvil-component type="TextBox" name="dept_box"></anvil-component></label>
+              <label class="ui-field"><span>Job title</span><anvil-component type="TextBox" name="title_box"></anvil-component></label>
+              <div class="ui-row">
+                <anvil-component type="Button" name="move_button" prop:text="Put in the draft" prop:role='["btn", "btn-primary"]'></anvil-component>
+                <anvil-component type="Button" name="team_button" prop:text="Open their team" prop:role='["btn", "btn-ghost"]'></anvil-component>
+              </div>
+            </div>
+            <div class="org-crumbs"><anvil-component type="Button" name="all_button" prop:text="Whole company" prop:role='["btn", "btn-sm", "ic-org"]'></anvil-component><anvil-component type="Button" name="up_button" prop:text="Up" prop:role='["btn", "btn-sm", "btn-ghost", "ic-back"]'></anvil-component></div>
+            <anvil-component type="Label" name="list_head" prop:role='["org-list-head"]'></anvil-component>
+            <anvil-component type="RepeatingPanel" name="list_panel" prop:item_template="HR_Platform.Items.OrgRow" prop:role='["org-list"]'></anvil-component>
+          </aside>
+          <div class="org-stage">
+            <anvil-component type="HR_Platform.Components.OrgModel" name="model"></anvil-component>
+            <div class="hr-org-legend org-legend">
+              <span><i class="hr-legend-box pl-moved"></i>Moved in this draft</span>
+              <span><i class="hr-legend-box"></i>Open or new position</span>
+              <span class="muted" anvil:name="hint">Drag someone onto their new manager, or use the list.</span>
+            </div>
+          </div>
+        </div>
+
+        <section class="pl-sec pl-two">
+          <div>
+            <h2>In this draft</h2>
+            <anvil-component type="RepeatingPanel" name="changes_panel" prop:item_template="HR_Platform.Items.PlanChange" prop:role='["pl-changes"]'></anvil-component>
+            <p class="hr-empty-line" anvil:name="no_changes">Nothing moved yet. Everyone is where they are today.</p>
+            <details class="pl-add" anvil:name="add_part"><summary>Add a position you want to hire for</summary>
+              <div class="pl-add-fields">
+                <label class="ui-field"><span>Title</span><anvil-component type="TextBox" name="r_title"></anvil-component></label>
+                <label class="ui-field"><span>Reports to</span><anvil-component type="DropDown" name="r_boss"></anvil-component></label>
+                <label class="ui-field"><span>Team</span><anvil-component type="TextBox" name="r_dept"></anvil-component></label>
+                <label class="ui-field"><span>Pay a year <em>(optional)</em></span><anvil-component type="TextBox" name="r_pay"></anvil-component></label>
+              </div>
+              <anvil-component type="Button" name="role_button" prop:text="Add the position" prop:role='["btn", "ic-plus"]'></anvil-component>
+            </details>
+          </div>
+          <div anvil:name="gaps_part">
+            <h2>Worth a look</h2>
+            <anvil-component type="RepeatingPanel" name="gaps_panel" prop:item_template="HR_Platform.Items.PlanGap" prop:role='["pl-gaps"]'></anvil-component>
+            <p class="hr-empty-line" anvil:name="no_gaps">Nobody is left without a manager and no team is too wide.</p>
+          </div>
+        </section>
+
+        <section class="pl-sec" anvil:name="effect_part">
+          <h2>What it changes</h2>
+          <anvil-component type="Label" name="shape" prop:role='["pl-shape"]'></anvil-component>
+          <div class="pl-two pl-tables">
+            <div><h3>People per manager</h3><div class="rp-scroll" tabindex="0" role="region" aria-label="People per manager"><anvil-component type="HR_Platform.Components.ReportTable" name="mgr_table"></anvil-component></div></div>
+            <div><h3>Pay a year, by team</h3><div class="rp-scroll" tabindex="0" role="region" aria-label="Pay a year by team"><anvil-component type="HR_Platform.Components.ReportTable" name="pay_table"></anvil-component></div>
+              <anvil-component type="Label" name="pay_note" prop:role='["fine-print"]'></anvil-component></div>
+          </div>
+        </section>
+
+        <section class="pl-sec pl-go" anvil:name="go_part">
+          <div><h2>Carry it out</h2><p class="hr-lede">On the day you choose, managers, teams and titles change for everyone, each with a dated line in the change history. New positions become draft jobs in Hiring. Until then nobody sees anything. Tell people first, and check what your contracts and local rules ask for.</p></div>
+          <div class="pl-go-form">
+            <label class="ui-field"><span>On</span><anvil-component type="TextBox" name="day_box"></anvil-component></label>
+            <anvil-component type="Button" name="go_button" prop:text="Schedule this plan" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component>
+          </div>
+        </section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

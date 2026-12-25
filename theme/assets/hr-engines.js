@@ -172,15 +172,15 @@
         gt.colSpan = d.head.length; gt.scope = 'colgroup';
         el('b', '', gt, group); el('span', '', gt, s.n + (s.n === 1 ? ' person' : ' people') + (s.pay ? ' · ' + s.pay + ' a year' : ''));
       }
-      var tr = el('tr', '', tb);
+      var tr = el('tr', r.on ? 'on' : '', tb);
       r.cells.forEach(function (c, i) {
         var td = el(i ? 'td' : 'th', isNum(d.keys[i]) ? 'num' : '', tr);
-        if (!i) { td.scope = 'row'; var a = el('a', '', td, c); a.href = '#person/' + encodeURIComponent(r.id); return; }
+        if (!i) { td.scope = 'row'; if (!r.id) { td.textContent = c; return; } var a = el('a', '', td, c); a.href = '#person/' + encodeURIComponent(r.id); return; }
         td.textContent = c === null || c === '' ? '-' : d.keys[i] === 'pay_year' ? Number(c).toLocaleString('en-CA') : c;
       });
     });
   };
-  function isNum(k) { return /^(left:|used:|tenure|reports|pay_year)/.test(k); }
+  function isNum(k) { return /^(n:|left:|used:|tenure|reports|pay_year)/.test(k); }
 
   /* ---------------------------------------------------------------- charts */
   HR.chart = function (host, kind, json, opts) {

@@ -20,7 +20,7 @@ class Org(OrgTemplate):
         state.set_control_attr(self.find_box, "aria-label", "Find someone on the chart")
         state.set_control_attr(self.day_box, "type", "date")
         state.live(self.past_note)
-        self.when_part.visible = state.is_hr()
+        self.when_part.visible = self.plan_link.visible = state.is_hr()
         self._today = state.today_iso()
         state.set_control_attr(self.day_box, "max", self._today)
         self.day_box.text = self._today

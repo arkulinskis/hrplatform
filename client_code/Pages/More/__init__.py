@@ -12,7 +12,7 @@ class More(MoreTemplate):
         me = state.me() or {}
         self.sub.text = me.get("company") or ""
         state.set_attr(self.my_link, "href", router.href("person", me.get("emp_id") or ""))
-        self.reports_link.visible = state.is_hr()
+        self.reports_link.visible = self.plans_link.visible = state.is_hr()
         self.settings_link.visible = state.is_hr()
         can = me.get("real_role") == "admin" and not me.get("viewing_as")
         self.preview_part.visible = can

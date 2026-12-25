@@ -2,8 +2,9 @@
    stand higher, each person is a figure with a name plate. Drawn with ND.stage (nd-stage.js), only while something
    moves, so an open page costs nothing.
 
-   HR.model(el, {onSelect(id)}) -> { data(json), focus(id), select(id), turn(step), dispose() }
+   HR.model(el, {onSelect(id), onMove(id, bossId)}) -> { data(json), focus(id), select(id), turn(step), dispose() }
      data(json)   org_chart() reply {nodes, open_roles}; people already on stage walk to their new place
+     onMove       with it, a figure can be dragged (mouse or pen) onto someone else to report to them
      focus(id)    show that person and everyone below them ('' = the whole company)
    Every action has a button beside the canvas (Components/OrgModel, Pages/Org): a canvas has no keyboard. */
 (function () {
@@ -135,11 +136,12 @@
         function fitText(text, size, weight, max, yy) { do { g.font = weight + ' ' + size + 'px ' + f; size -= 2; } while (size > 18 && g.measureText(text).width > max); g.fillText(text, x + W / 2, yy); }
         if (cell.p) {
           var n = cell.p.n;
-          g.fillStyle = cell.p.open ? 'rgba(0,0,0,0)' : surf; g.beginPath(); g.roundRect(x + 4, y + 4, W - 8, H - 8, 22); g.fill();
+          var mv = n.moved, ink2 = mv ? css.getPropertyValue('--c-on-brand-soft').trim() || ink : ink;
+          g.fillStyle = cell.p.open ? 'rgba(0,0,0,0)' : mv ? css.getPropertyValue('--c-brand-soft').trim() || surf : surf; g.beginPath(); g.roundRect(x + 4, y + 4, W - 8, H - 8, 22); g.fill();
           if (cell.p.open) { g.strokeStyle = ink; g.globalAlpha = .55; g.lineWidth = 3; g.setLineDash([12, 9]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
-          g.fillStyle = ink; if (X.ctx.small) { fitText(clip(cell.p.open ? 'Open' : String(n.name).split(' ')[0] + (cell.p.more ? ' +' + cell.p.more : ''), 12), 70, 700, W - 30, y + 66); }
+          g.fillStyle = ink2; if (X.ctx.small) { fitText(clip(cell.p.open ? 'Open' : String(n.name).split(' ')[0] + (cell.p.more ? ' +' + cell.p.more : ''), 12), 70, 700, W - 30, y + 66); }
           else fitText(clip(cell.p.open ? 'Open role' : n.name, 26), 41, 700, W - 34, y + 44);
-          g.fillStyle = cell.p.open ? ink : muted; if (!X.ctx.small) fitText(clip((n.title || n.department || '') + (cell.p.more ? '  +' + cell.p.more : ''), 30), 31, 500, W - 30, y + 90);
+          g.fillStyle = cell.p.open ? ink : mv ? ink2 : muted; if (!X.ctx.small) fitText(clip((n.title || n.department || '') + (cell.p.more ? '  +' + cell.p.more : ''), 30), 31, 500, W - 30, y + 90);
           w = 1.56; h = 0.52;
           // a sign leaning back at the figure's feet
           var z = cell.p.z + 0.72, yb = cell.p.y + 0.03, lean = 0.36;
@@ -238,6 +240,7 @@
           var wait = p.from.s ? 0 : Math.min(0.45, p.block.level * 0.13), k = ease(Math.max(0, Math.min(1, (t - wait) / (1 - wait)))), size = p.from.s + (1 - p.from.s) * k;
           var hop = p.from.s ? Math.sin(k * Math.PI) * Math.min(0.9, Math.hypot(p.x - p.from.x, p.z - p.from.z) * 0.16) : 0, tall = p.id === S.sel ? 1.12 : 1;
           v.set(p.from.x + (p.x - p.from.x) * k, p.from.y + (p.y - p.from.y) * k + hop, p.from.z + (p.z - p.from.z) * k);
+          if (S.carry === p && S.at) { v.copy(S.at); tall = 1.12; }
           s.setScalar(Math.max(0.001, size * tall)); m.compose(v, q, s); set[0].setMatrixAt(i, m);
           v.y += 0.93 * size * tall; m.compose(v, q, s); set[1].setMatrixAt(i, m);
         });
@@ -245,7 +248,7 @@
         set[0].computeBoundingSphere(); set[1].computeBoundingSphere();
       });
       if (X.signs) X.signs.material.opacity = Math.max(0, Math.min(1, (t - 0.35) / 0.4));
-      var on = X.at[S.sel]; X.ring.visible = !!on; if (on) X.ring.position.set(on.x, on.y + 0.04, on.z);
+      var on = S.carry ? S.over : X.at[S.sel]; X.ring.visible = !!on; if (on) X.ring.position.set(on.x, on.y + 0.04, on.z);
       aim();
     }
     function aim() {   // look from the chosen side, as near as the whole model allows, with the model centred
@@ -265,8 +268,44 @@
 
     /* ---- drag sideways to turn (up and down still scrolls the page) */
     function limit(y) { return Math.max(-1.05, Math.min(1.05, y)); }
+    function near(e, max, skip) {   // the person nearest to the pointer, within max pixels
+      var T = X.T, r = X.ctx.renderer.domElement.getBoundingClientRect(), v = new T.Vector3(), best = null, d0 = max;
+      (X.plan ? X.plan.people : []).forEach(function (p) {
+        if (p.open || p === skip) return;
+        v.set(p.x, p.y + 0.35, p.z + 0.2).project(X.ctx.camera);
+        var d = Math.hypot(r.left + (v.x + 1) / 2 * r.width - e.clientX, r.top + (1 - v.y) / 2 * r.height - e.clientY);
+        if (d < d0) { d0 = d; best = p; }
+      });
+      return best;
+    }
+    function carry(e, p) {   // pick a figure up and set it down on its new manager
+      var T = X.T, ray = new T.Raycaster(), floor = new T.Plane(new T.Vector3(0, 1, 0), -(p.y + 0.55)), at = new T.Vector3(), x0 = e.clientX, y0 = e.clientY;
+      function move(ev) {
+        if (!X) return;
+        if (!S.carry && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+        var r = X.ctx.renderer.domElement.getBoundingClientRect();
+        ray.setFromCamera(new T.Vector2((ev.clientX - r.left) / r.width * 2 - 1, 1 - (ev.clientY - r.top) / r.height * 2), X.ctx.camera);
+        if (!ray.ray.intersectPlane(floor, at)) return;
+        dragged = true; S.carry = p; S.at = at; S.over = near(ev, 60, p); S.t = 1; el.style.cursor = 'grabbing';
+        stage.redraw();
+      }
+      function up(ev) {
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        el.style.cursor = '';
+        var over = S.over, held = S.carry; S.carry = S.over = null;
+        setTimeout(function () { dragged = false; }, 30);
+        if (!held || !X) return;
+        X.plan.people.forEach(function (q) { q.from = { x: q.x, y: q.y, z: q.z, s: 1 }; });
+        p.from = { x: S.at.x, y: S.at.y, z: S.at.z, s: 1 };
+        go(1);   // walks back, unless the new data arrives and sends it to its new team
+        if (over && ev.type === 'pointerup') { X.at[p.id] = { x: S.at.x, y: S.at.y, z: S.at.z }; opts.onMove(p.id, over.id); }
+      }
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
     function down(e) {
       if (e.target.closest('a,button,input,select')) return;
+      var p = opts.onMove && S.movable && e.pointerType !== 'touch' && e.button === 0 ? near(e, 34) : null;
+      if (p) { e.preventDefault(); return carry(e, p); }
       var x0 = e.clientX, y0 = S.yaw; dragged = false;
       function move(ev) { var dx = ev.clientX - x0; if (Math.abs(dx) > 5) dragged = true; if (dragged) { S.yawTo = S.yaw = limit(y0 - dx * 0.006); if (stage) stage.redraw(); } }
       function up() { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);  setTimeout(function () { dragged = false; }, 30); }
@@ -277,7 +316,13 @@
       data: function (json) { S.data = typeof json === 'string' ? JSON.parse(json) : json; if (X) draw(); },
       focus: function (id) { S.focus = id || ''; if (X && S.data) draw(); },
       select: function (id) { S.sel = id || ''; run(); },
+      movable: function (on) { S.movable = !!on; },
       turn: function (step) { S.yawTo = limit(S.yawTo + step); run(); },
+      spots: function () {   // where everyone stands on the screen (tests)
+        var o = {}, r = X.ctx.renderer.domElement.getBoundingClientRect();
+        X.plan.people.forEach(function (p) { var v = new X.T.Vector3(p.x, p.y + 0.35, p.z + 0.2).project(X.ctx.camera); o[p.n.name] = [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; });
+        return o;
+      },
       info: function () { return X ? { calls: X.ctx.renderer.info.render.calls, tris: X.ctx.renderer.info.render.triangles, people: X.plan ? X.plan.people.length : 0 } : null; },
       dispose: function () { S.dead = true; watch.disconnect(); wide.removeEventListener('change', retheme); cancelAnimationFrame(raf); if (stage) stage.dispose(); }
     };

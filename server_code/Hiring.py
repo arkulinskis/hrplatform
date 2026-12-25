@@ -220,7 +220,7 @@ def hire_candidate(cand_id, start_date, title=""):
 def careers_page(slug):
     from . import DemoData
     DemoData.ensure_loaded()
-    company = app_tables.companies.get(slug=C.text(slug, 60)) if slug else None
+    company = next(iter(app_tables.companies.search(slug=C.text(slug, 60))), None) if slug else None
     if company is None:
         return C.fail("We couldn't find that careers page.")
     jobs = app_tables.jobs.search(tables.order_by("created", ascending=False), company=company, status="open")

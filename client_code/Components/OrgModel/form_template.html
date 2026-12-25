@@ -13,12 +13,21 @@ properties:
     type: string
     default_value: ""
     description: Employee id with the ring
+  - name: movable
+    type: boolean
+    default_value: false
+    description: People can be dragged onto a new manager (raises move)
 events:
   - name: select
     default_event: true
     description: A person was clicked
     parameters:
       - name: emp_id
+  - name: move
+    description: Someone was dropped on a new manager
+    parameters:
+      - name: emp_id
+      - name: boss_id
 toolbox_item:
   title: Company model
   group: HR Platform

@@ -30,7 +30,7 @@ def load():
     remove(remember=False)
     from . import Workspace, Sample
     company = Workspace.new_company(DEMO_NAME, "Canada", "CAD", demo=True)
-    company["slug"] = "larkspur" if app_tables.companies.get(slug="larkspur") is None else company["slug"]
+    company["slug"] = "larkspur" if len(app_tables.companies.search(slug="larkspur")) == 0 else company["slug"]
     Sample.seed(company, None)
     C.set_setting("demo", "loaded")
     return counts()

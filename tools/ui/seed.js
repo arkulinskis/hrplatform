@@ -40,7 +40,8 @@ window.hrSeed = async function (name) {
   try { await go('#onboarding', () => $('a[href^="#checklist/"]')); S.checklist = first('a[href^="#checklist/"]'); } catch (e) {}
   try { await go('#performance', () => $('a[href^="#review/"]')); S.review = first('a[href^="#review/"]'); S.cycle = first('a[href^="#cycle/"]'); } catch (e) {}
   try { await go('#docs', () => $('a[href^="#policy/"]')); S.policy = first('a[href^="#policy/"]'); } catch (e) {}
-  S.member = ['#home', '#people', S.person, '#org', '#timeoff', '#timeoff/calendar', '#timeoff/approvals', '#hiring',
+  try { await go('#plans', () => $('a[href^="#plan/"]')); S.plan = first('a[href^="#plan/"]'); } catch (e) {}
+  S.member = ['#home', '#people', S.person, '#org', '#plans', S.plan, '#timeoff', '#timeoff/calendar', '#timeoff/approvals', '#hiring',
     S.job, '#onboarding', S.checklist, '#performance', '#performance/goals', '#performance/kudos', '#performance/pulse',
     S.review, S.cycle, '#docs', S.policy, '#reports', '#settings', '#settings/timeoff', '#more', '#profile'].filter(Boolean);
   window.SEED = S;

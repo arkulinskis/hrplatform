@@ -1,0 +1,9 @@
+<div class="hr-wrap">
+<div class="pl-change">
+  <button type="button" class="pl-change-main" anvil:name="pick" anvil:on-dom:click="self.pick_click">
+    <anvil-component type="Label" name="who" prop:role='["strong"]' bind:text="self.item.get('name', '')"></anvil-component>
+    <anvil-component type="Label" name="text" prop:role='["hr-sub"]' bind:text="self.item.get('text', '')"></anvil-component>
+  </button>
+  <anvil-component type="Button" name="undo_button" prop:text="Undo" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+</div>
+</div>

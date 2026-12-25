@@ -310,7 +310,7 @@ def _slug(text):
     base = "".join(ch.lower() if ch.isalnum() else "-" for ch in text).strip("-")
     base = "-".join(p for p in base.split("-") if p)[:40] or "company"
     slug, n = base, 2
-    while app_tables.companies.get(slug=slug) is not None:
+    while len(app_tables.companies.search(slug=slug)) > 0:   # search: get() fails for good if two ever share one
         slug, n = "%s-%d" % (base, n), n + 1
     return slug
 

@@ -1,0 +1,17 @@
+<anvil-form layout="HR_Platform.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pl-list">
+      <div class="ui-page-head"><div><h1>Re-org plans</h1><p class="hr-lede">Move people around in a private draft, see what it would change, then carry it out on a day you choose. Nobody outside HR can see that a draft exists.</p></div></div>
+      <div class="hr-lock" anvil:name="no_access"><i class="ic ic-lock"></i>Only HR admins can plan a re-org.</div>
+      <div anvil:name="main">
+        <div class="pl-new">
+          <anvil-component type="TextBox" name="name_box" prop:placeholder="e.g. Sales and Success together"></anvil-component>
+          <anvil-component type="Button" name="new_button" prop:text="Start a draft" prop:role='["btn", "btn-primary", "ic-plus"]'></anvil-component>
+        </div>
+        <anvil-component type="RepeatingPanel" name="plans_panel" prop:item_template="HR_Platform.Items.PlanRow" prop:role='["pl-rows"]'></anvil-component>
+        <p class="hr-empty-line" anvil:name="none">No drafts yet. Give the first one a name and start.</p>
+        <p><a href="#org">Back to the org chart</a></p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

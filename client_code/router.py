@@ -24,6 +24,8 @@ PAGES = {
     "people": ("member", "People"),
     "person": ("member", "Profile"),
     "org": ("member", "Org chart"),
+    "plans": ("member", "Re-org plans"),
+    "plan": ("member", "Re-org plan"),
     "timeoff": ("member", "Time off"),
     "hiring": ("member", "Hiring"),
     "job": ("member", "Job pipeline"),
@@ -48,7 +50,7 @@ APP_NAME = "HR Platform"
 _r: dict = {"after": "", "listening": False}
 
 # page -> the menu item it belongs to (so "Job pipeline" lights up Hiring)
-SECTION = {"person": "people", "org": "people", "job": "hiring", "checklist": "more", "onboarding": "more",
+SECTION = {"person": "people", "org": "people", "plans": "people", "plan": "people", "job": "hiring", "checklist": "more", "onboarding": "more",
            "review": "performance", "cycle": "performance", "docs": "more", "policy": "more", "reports": "more",
            "settings": "more"}
 
@@ -79,6 +81,12 @@ def _form(name):
     if name == "org":
         from .Pages.Org import Org
         return Org
+    if name == "plans":
+        from .Pages.Plans import Plans
+        return Plans
+    if name == "plan":
+        from .Pages.Plan import Plan
+        return Plan
     if name == "timeoff":
         from .Pages.TimeOff import TimeOff
         return TimeOff
