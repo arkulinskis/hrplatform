@@ -534,6 +534,11 @@ db_schema:
         width: 200
       name: custom
       type: simpleObject
+    - admin_ui:
+        order: 33
+        width: 200
+      name: planned
+      type: simpleObject
     indexes: []
     server: full
     title: Employees
@@ -1648,7 +1653,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/hr-time.css?v=12a08a5bdd">
     <link rel="stylesheet" href="_/theme/hr-hiring.css?v=405331a7b0">
     <link rel="stylesheet" href="_/theme/hr-perf.css?v=eb51820895">
-    <link rel="stylesheet" href="_/theme/hr-nd.css?v=cea4e2f121">
+    <link rel="stylesheet" href="_/theme/hr-nd.css?v=6f94eb3ca3">
     <script src="_/theme/hr-engines.js?v=09e1634e07"></script>
     <script defer src="_/theme/hr-nd.js?v=752f293f9e"></script>
 package_name: HR_Platform

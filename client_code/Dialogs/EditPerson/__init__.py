@@ -19,7 +19,7 @@ class EditPerson(EditPersonTemplate):
         for name, part in (("personal", self.personal_part), ("job", self.job_part), ("pay", self.pay_part),
                            ("notes", self.notes_part)):
             part.visible = name == section
-        self.eff_part.visible = section in ("job", "pay")
+        self.eff_part.visible = self.eff_note.visible = section in ("job", "pay")
         for box in (self.birthday, self.start_date, self.effective):
             state.set_control_attr(box, "type", "date")
         self.effective.text = state.today_iso()
@@ -93,4 +93,4 @@ class EditPerson(EditPersonTemplate):
         if not r.get("ok"):
             self.message.text, self.message.visible = r.get("error") or "That didn't work.", True
             return
-        self.raise_event("x-close-alert", value=r["person"])
+        self.raise_event("x-close-alert", value=dict(r["person"], waiting=r.get("waiting") and self.effective.text))

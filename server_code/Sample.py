@@ -182,6 +182,10 @@ def seed(company, me=None):
     changes.append(dict(company=company, employee=emp["ds1"], kind="job", field="Job title", old="Junior Product Designer",
                         new="Product Designer", effective=today - dt.timedelta(days=60), by_name="People team",
                         when=now - dt.timedelta(days=60), is_demo=True))
+    nxt = (today.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
+    emp["fin"]["planned"] = {"items": [{   # a promotion waiting for the first of next month (Later)
+        "id": "sample", "section": "job", "on": nxt.isoformat(), "by": "People team",
+        "set": {"title": "Head of Finance"}, "show": [["Job title", emp["fin"]["title"], "Head of Finance"]]}]}
     old = emp["old"]
     old.update(status="terminated", end_date=today - dt.timedelta(days=35),
                termination={"reason": "Resignation", "regretted": True, "rehire": True, "note": "Moved to a startup."})

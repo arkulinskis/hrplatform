@@ -47,7 +47,8 @@ def get_person(emp_id):
     e = W.emp_in(cx, emp_id)
     if e is None or (e["status"] == "terminated" and not cx.is_admin):
         return C.fail("That person isn't in your company (or has left).")
-    from . import Leave, Onboard, Perform
+    from . import Later, Leave, Onboard, Perform
+    Later.run_due(e)
     d = W.full(e, cx)
     m = e["manager"]
     d["manager"] = W.card(m, cx) if m is not None else None
@@ -137,9 +138,19 @@ def _clean(cx, e, field, value):
     return v, v
 
 
+def _shown(field, v):
+    """A stored value as the change history writes it."""
+    if field == "manager" and v is not None:
+        return W.name(v)
+    if isinstance(v, float):
+        return ("%.2f" % v).rstrip("0").rstrip(".")
+    return C.iso(v) if v is not None else ""
+
+
 @anvil.server.callable(require_user=True)
 def update_person(emp_id, section, data, effective=None):
-    """section: personal (the person or HR), job / pay / notes (HR; pay also needs an effective date)."""
+    """section: personal (the person or HR), job / pay / notes (HR). Job and pay changes dated after
+    today wait for their day (Later)."""
     cx = W.ctx()
     e = W.emp_in(cx, emp_id)
     if e is None or not isinstance(data, dict):
@@ -170,7 +181,7 @@ def update_person(emp_id, section, data, effective=None):
             old = e[f]
             if old != v:
                 changes[f] = v
-                old_txt = W.name(old) if f == "manager" and old is not None else (C.iso(old) if old is not None else "")
+                old_txt = _shown(f, old)
                 shown.append((f, old_txt if f != "hr_notes" else "", txt))
     except ValueError as err:
         return C.fail(str(err))
@@ -181,15 +192,29 @@ def update_person(emp_id, section, data, effective=None):
             shown.append(("emergency", "", " · ".join(x for x in em.values() if x)))
     if section == "job" and "role" in changes and e == cx.me and changes["role"] != "admin":
         return C.fail("You can't remove your own HR admin access.")
+    from . import Later
+    waiting = 0
+    if section in ("job", "pay") and changes and Later.waits(e, eff):
+        later = [f for f in changes if f not in Later.AT_ONCE]
+        if later:
+            try:
+                Later.add(e, section, eff, {f: data[f] for f in later},
+                          [[LABELS[f], o, t] for f, o, t in shown if f in later], cx.name)
+            except ValueError as err:
+                return C.fail(str(err))
+            waiting = len(later)
+            changes = {f: v for f, v in changes.items() if f not in later}
+            shown = [x for x in shown if x[0] not in later]
+        eff = C.now().date()
     if section == "pay" and changes:
         changes["pay_effective"] = eff
     if not changes:
-        return C.ok(person=W.full(e, cx), changed=0)
+        return C.ok(person=W.full(e, cx), changed=0, waiting=waiting)
     e.update(**changes)
     kind = {"personal": "personal", "job": "job", "pay": "pay", "notes": "notes"}[section]
     for f, old_txt, txt in shown:
         W.log(cx.company, e, kind, LABELS.get(f, f), old_txt, txt, cx.name, effective=eff)
-    return C.ok(person=W.full(e, cx), changed=len(shown))
+    return C.ok(person=W.full(e, cx), changed=len(shown), waiting=waiting)
 
 
 def _new_person(cx, data, demo=False):

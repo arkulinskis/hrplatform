@@ -60,7 +60,7 @@
 @media (hover: none) { .pl-page .org-legend .muted { display: none; } }
 .anvil-role-pl-shape { font-size: 1.1rem; line-height: 1.6; max-width: 80ch; margin-bottom: 20px; }
 .pl-tables .rp-scroll { max-height: 380px; }
-.rp-table tr.on > :is(th, td) { background: var(--c-brand-soft); color: var(--c-on-brand-soft); }
+.rp-table tr.on > :is(th, td) { background: color-mix(in srgb, var(--c-brand) 14%, var(--c-surface)); }
 .rp-table tr.on a { color: inherit; }
 .pl-go { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 56px; align-items: end; padding: clamp(20px, 3vw, 32px); border-radius: var(--m-sh-xl); background: var(--c-surface); box-shadow: var(--m-e1); }
 .pl-go-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
@@ -147,12 +147,14 @@ div.hr-bal { background: none; border: 0; padding: 4px 0; }
 .pp .hr-kv > :is(dt, dd, div, .anvil-label) { padding: 9px 0; border-top: 1px solid var(--c-line); }
 .pp .hr-kv-gap { margin-top: 14px; }
 .pp-lab .anvil-label-text { color: var(--c-muted); }
+.anvil-role-pp-inputs .ui-field { display: grid; gap: 6px; align-content: start; }
 .anvil-role-pp-inputs > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
 .pp-day { position: relative; padding: 0 0 22px 26px; }
 .pp-day::before { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--c-brand); }
 .pp-day::after { content: ""; position: absolute; left: 5px; top: 24px; bottom: 0; width: 2px; background: var(--c-line); }
 .pp-day.last::after { display: none; }
 .pp-day.ahead::before { background: none; border: 2px solid var(--c-brand); }
+.pp-day button { margin: 4px 0 0 -20px; white-space: nowrap; }
 .anvil-role-pp-when { font-weight: 600; color: var(--c-ink); }
 @media (max-width: 860px) {
   .pp .hr-cols { grid-template-columns: minmax(0, 1fr); }

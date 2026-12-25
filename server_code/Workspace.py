@@ -97,7 +97,9 @@ def settle(company):
     """Move statuses the calendar has decided: people whose start date came are active, people whose last day passed
     have left. Called by the pages that list people; each move is in the change history."""
     today = C.now().date()
+    from . import Later
     for e in list(app_tables.employees.search(company=company)):
+        Later.run_due(e, today)
         if e["status"] != "terminated" and has_left(e, today):
             old, new, when = e["status"], "terminated", e["end_date"]
         elif e["status"] == "onboarding" and e["start_date"] is not None and e["start_date"] <= today:
@@ -257,6 +259,8 @@ def full(e, cx):
     if cx.is_admin:
         d.update(hr_notes=e["hr_notes"] or "", termination=dict(e["termination"] or {}),
                  invite_pending=bool(e["invite_code"]))
+        from . import Later
+        d["planned"] = Later.view(e)
     return d
 
 

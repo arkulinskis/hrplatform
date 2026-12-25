@@ -201,6 +201,30 @@ r = ok(call("update_person", kwame["id"], "pay", {"pay_rate": "150000"}, "2026-1
 assert r["changed"] == 1 and r["person"]["pay_rate"] == 150000
 assert T.changes.search(field="Pay rate", new="150000")[0]["effective"].isoformat() == "2026-12-01"
 bad(call("update_person", kwame["id"], "pay", {"pay_rate": "lots"}))
+# a change dated in the future waits for its day, and only HR sees it
+soon = (now.date() + dt.timedelta(days=20)).isoformat()
+kwr = T.employees.get_by_id(kwame["id"])
+bad(call("update_person", kwame["id"], "pay", {"pay_rate": "lots"}, soon))
+r = ok(call("update_person", kwame["id"], "pay", {"pay_rate": "160000"}, soon))
+assert r["waiting"] == 1 and kwr["pay_rate"] == 150000 and not T.changes.search(field="Pay rate", new="160000")
+r = ok(call("update_person", kwame["id"], "job", {"title": "Principal Engineer", "work_email": "kw@acme.example"}, soon))
+assert kwr["title"] != "Principal Engineer" and kwr["work_email"] == "kw@acme.example", "an email address counts at once"
+assert [w["section"] for w in r["person"]["planned"]] == ["pay", "job"]
+as_user(kwr["user"] or eve)
+assert "planned" not in call("get_person", kwame["id"])["person"], "nobody outside HR sees what is waiting"
+assert denied("cancel_planned", kwame["id"], r["person"]["planned"][0]["id"])
+as_user(hr)
+kw_title = kwr["title"]
+ok(call("cancel_planned", kwame["id"], r["person"]["planned"][1]["id"])); bad(call("cancel_planned", kwame["id"], "nope"))
+kwr["planned"] = {"items": [dict(kwr["planned"]["items"][0], on=now.date().isoformat())]}
+call("list_people")
+assert kwr["pay_rate"] == 160000 and kwr["pay_effective"] == now.date() and kwr["title"] == kw_title and not kwr["planned"]["items"]
+assert T.changes.search(field="Pay rate", new="160000")[0]["old"] == "150000"
+ok(call("update_person", kwame["id"], "pay", {"pay_rate": "150000"}))
+for row in list(T.changes.search(employee=kwr, field="Pay rate")):   # leave the record as the later checks expect it
+    if row["new"] == "160000" or row["old"].startswith("160000"):
+        row.delete()
+kwr["pay_effective"] = dt.date(2026, 12, 1)
 bad(call("update_person", lena["id"], "job", {"manager": kwame["id"]}), "no loops in the reporting line")
 as_user(eve)
 kw = ok(call("get_person", kwame["id"]))["person"]

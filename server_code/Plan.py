@@ -242,6 +242,7 @@ def _view(cx, p):
     for i in set(a["direct"]) | set(b["direct"]):
         x, y = a["direct"].get(i, 0), b["direct"].get(i, 0)
         all0, all1 = len(_below(now, i)) if i in now else 0, len(_below(then, i)) if i in then else 0
+        all1 += sum(1 for r in roles if r["manager"] and (r["manager"] == i or _under(then, r["manager"], i)))   # as in "before"/"after"
         managers.append({"id": i, "name": then[i]["name"], "before": x, "after": y, "all0": all0, "all1": all1,
                          "changed": (x, all0) != (y, all1)})
     managers.sort(key=lambda m: (not m["changed"], -b["direct"].get(m["id"], 0), str(m["name"]).lower()))

@@ -22,6 +22,7 @@ class Person(PersonTemplate):
         state.heading(self.name, 1)
         for panel in (self.files_panel, self.assets_panel):
             panel.add_event_handler("x-changed", self._reload)
+        self.line_panel.add_event_handler("x-cancel", self._cancel_planned)
         self._reload()
 
     def _reload(self, **event_args):
@@ -170,10 +171,10 @@ class Person(PersonTemplate):
         self.edit_own_button.visible = p["can_admin"]
 
     def _timeline(self, p):
-        """Job, pay, status and own-field changes by the day they took effect, newest first."""
+        """Job, pay and status changes by the day they took effect, newest first."""
         days: dict = {}
         for h in p["history"]:
-            if h["kind"] in ("job", "pay", "status", "custom") and h["effective"]:
+            if h["kind"] in ("job", "pay", "status") and h["effective"]:
                 old, new = h["old"] or "", h["new"] or ""
                 if h["kind"] == "status" and not old:
                     text = new
@@ -186,10 +187,22 @@ class Person(PersonTemplate):
         if start and not any("Hired" in t for t in days.get(start, [])):
             days.setdefault(start, []).append("Starts" if start > state.today_iso() else "Joined the company")
         keys = sorted(days, reverse=True)
-        self.line_panel.items = [{"date": k, "lines": list(dict.fromkeys(days[k])), "last": k == keys[-1]} for k in keys[:12]]
-        self.line_part.visible = bool(keys)
+        ahead = [{"date": w["on"], "cancel": w["id"], "lines": [
+            "%s: %s to %s" % (f, self._num(a) if f == "Pay rate" else a or "none", self._num(b) if f == "Pay rate" else b or "none")
+            for f, a, b in w["show"]]} for w in reversed(p.get("planned") or [])]
+        self.line_panel.items = ahead + [{"date": k, "lines": list(dict.fromkeys(days[k])), "last": k == keys[-1]} for k in keys[:12]]
+        self.line_part.visible = bool(keys or ahead)
         self.line_link.visible = p["can_private"]
         state.set_attr(self.line_link, "href", router.href("person", p["id"], "history"))
+
+    def _cancel_planned(self, item_id, **event_args):
+        if not confirm("Take this change back? It hasn't happened yet, and nobody outside HR has seen it.",
+                       title="Take it back?", buttons=[("Keep it", False), ("Take it back", True)], role="app-dialog"):
+            return
+        r = state.call("cancel_planned", self._p["id"], item_id)
+        if r and r.get("ok"):
+            state.toast("Taken back", "ok")
+        self._reload()
 
     def _num(self, text):
         try:
@@ -228,7 +241,7 @@ class Person(PersonTemplate):
         from ...Dialogs.EditPerson import EditPerson
         person = alert(EditPerson(person=self._p, section=section), buttons=[], role="app-dialog", large=True)
         if person:
-            state.toast("Saved", "ok")
+            state.toast("Waiting for %s" % state.fmt_date(person["waiting"]) if person.get("waiting") else "Saved", "ok")
             self._reload()
 
     @handle("edit_me_button", "click")
