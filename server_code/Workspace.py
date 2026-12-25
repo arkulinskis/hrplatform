@@ -93,6 +93,20 @@ def has_left(e, today=None):
     return e["end_date"] is not None and e["end_date"] < (today or C.now().date())
 
 
+def hand_over(company, e, on, by="Automatic"):
+    """When someone has left, the people who still report to them go to the nearest manager above who is still here."""
+    boss, seen = e["manager"], {e.get_id()}
+    while boss is not None and has_left(boss) and boss.get_id() not in seen:
+        seen.add(boss.get_id())
+        boss = boss["manager"]
+    if boss is not None and boss.get_id() in seen:
+        boss = None
+    for r in direct_reports(company, e):
+        r["manager"] = boss
+        log(company, r, "job", "Manager", name(e), name(boss) if boss is not None else "(none)", by, effective=on,
+            demo=bool(r["is_demo"]))
+
+
 def settle(company):
     """Move statuses the calendar has decided: people whose start date came are active, people whose last day passed
     have left. Called by the pages that list people; each move is in the change history."""
@@ -107,6 +121,8 @@ def settle(company):
         else:
             continue
         e["status"] = new
+        if new == "terminated":
+            hand_over(company, e, when)
         log(company, e, "status", "Status", old, new, "Automatic", effective=when, demo=bool(e["is_demo"]))
     from . import Plan
     Plan.run_due(company)

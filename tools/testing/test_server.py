@@ -566,6 +566,20 @@ feed = anvil.server.ENDPOINTS["/calendar"]
 cal = feed(key=key)
 assert cal.status == 200 and "is out" in cal.body and "Sick" not in cal.body and "Vacation" not in cal.body
 assert feed(key="x" * 30).status == 404 and feed().status == 404
+# someone who leaves later keeps their team until the last day has passed
+as_user(hr)
+boss = T.employees.get_by_id(lena["id"]); team = [e for e in T.employees.search(manager=boss) if e["status"] != "terminated"]
+assert team, "the check needs a manager with reports"
+above = boss["manager"]
+ok(call("terminate", lena["id"], {"end_date": (now.date() + dt.timedelta(days=9)).isoformat(), "reason": "Resignation"}))
+assert all(e["manager"] == boss for e in team)
+boss["end_date"] = now.date() - dt.timedelta(days=1)
+call("list_people")
+assert boss["status"] == "terminated" and all(e["manager"] == above for e in team)
+assert T.changes.search(employee=team[0], field="Manager", old=call("get_person", lena["id"])["person"]["name"])
+for e in team:
+    e["manager"] = boss
+boss.update(end_date=None, status="active", termination=None)
 # leavers: no access after the last day, statuses move by themselves
 as_user(hr)
 pr["end_date"] = now.date() - dt.timedelta(days=1)

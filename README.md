@@ -23,7 +23,7 @@ name, job, team, work email, pronouns, manager and birthday (day and month); pay
 above them and HR; personal details, files and history to the person and HR; HR notes to HR only. Job and pay changes
 take an **effective date** and land in the change history. Add a person (with an onboarding checklist), import many
 from a pasted spreadsheet (headers matched by name, preview, managers linked by email), mark on leave / back, offboard
-(last day, reason, regretted, rehire; reports move up to the manager). **Org chart** drawn from reporting lines, open
+(last day, reason, regretted, rehire; reports move up to the manager after the last day). **Org chart** drawn from reporting lines, open
 roles dashed, find someone, click to open.
 
 **Home.** "Needs you": one inbox for time off approvals, reviews to write, onboarding tasks, policies to acknowledge

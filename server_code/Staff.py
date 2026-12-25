@@ -383,9 +383,8 @@ def terminate(emp_id, data):
     e.update(end_date=last, termination={"reason": reason, "regretted": bool(data.get("regretted")),
                                          "rehire": bool(data.get("rehire", True)), "note": C.text(data.get("note"), 1000, True)},
              status="terminated" if last <= C.now().date() else e["status"])
-    for r in W.direct_reports(cx.company, e):
-        r["manager"] = e["manager"]
-        W.log(cx.company, r, "job", LABELS["manager"], W.name(e), W.name(e["manager"]) or "(none)", cx.name, effective=last)
+    if e["status"] == "terminated":   # otherwise they keep their team until the last day has passed (W.settle)
+        W.hand_over(cx.company, e, last, cx.name)
     W.log(cx.company, e, "status", "Status", "", "Leaving: %s (last day %s)" % (reason, last.isoformat()), cx.name,
           effective=last)
     from . import Onboard
