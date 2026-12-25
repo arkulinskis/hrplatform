@@ -33,6 +33,7 @@ def _people_dicts(cx, rows):
 @anvil.server.callable(require_user=True)
 def list_people(include_former=False):
     cx = W.ctx()
+    W.settle(cx.company)
     rows = W.active_people(cx.company, include_terminated=bool(include_former) and cx.is_admin)
     s = W.settings(cx.company)
     return {"people": _people_dicts(cx, rows), "departments": list(s["departments"]), "locations": list(s["locations"]),
@@ -334,6 +335,7 @@ def terminate(emp_id, data):
              status="terminated" if last <= C.now().date() else e["status"])
     for r in W.direct_reports(cx.company, e):
         r["manager"] = e["manager"]
+        W.log(cx.company, r, "job", LABELS["manager"], W.name(e), W.name(e["manager"]) or "(none)", cx.name, effective=last)
     W.log(cx.company, e, "status", "Status", "", "Leaving: %s (last day %s)" % (reason, last.isoformat()), cx.name,
           effective=last)
     from . import Onboard
@@ -360,8 +362,13 @@ def set_status(emp_id, status):
 
 
 @anvil.server.callable(require_user=True)
-def org_chart():
+def org_chart(day=None):
+    """Everyone's reporting lines. day (HR, part of the pack): the company as it was on that date."""
     cx = W.ctx()
+    W.settle(cx.company)
+    today = C.now().date()
+    if day and str(day)[:10] != today.isoformat():
+        return _org_on(cx, _date(day), today)
     people = W.active_people(cx.company)
     nodes = []
     for e in people:
@@ -374,6 +381,31 @@ def org_chart():
                    "manager_id": j["hiring_manager"].get_id() if j["hiring_manager"] is not None else None}
                   for j in app_tables.jobs.search(company=cx.company, status="open")]
     return {"nodes": nodes, "open_roles": open_roles, "company": cx.company["name"]}
+
+
+def _org_on(cx, on, today):
+    W.require_admin(cx)
+    if not on or on > today:
+        return C.fail("Choose today or a day in the past.")
+    if not W.pack_unlocked(cx):
+        return W.pack_locked("The org chart on a past date")
+    from . import AsOf
+    tl = AsOf.Timeline(cx.company)
+    people = tl.employed(on)
+    ids: dict = {}
+    for e in people:
+        ids.setdefault(W.name(e), e.get_id())   # managers are logged by name
+    nodes = []
+    for e in people:
+        now = e["manager"]
+        m = tl.value(e, "manager", on)
+        same = now is not None and W.name(now) == m and any(p == now for p in people)
+        boss = now.get_id() if same else ids.get(m)
+        nodes.append({"id": e.get_id(), "name": W.name(e), "title": tl.value(e, "title", on),
+                      "department": tl.value(e, "department", on), "initials": W.initials(e), "tone": W.tone(e),
+                      "status": tl.status(e, on), "manager_id": boss if boss != e.get_id() else None,
+                      "me": cx.emp is not None and e == cx.emp})
+    return {"nodes": nodes, "open_roles": [], "company": cx.company["name"], "day": on.isoformat()}
 
 
 # ------------------------------------------------------------------------------------------- files

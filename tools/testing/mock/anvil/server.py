@@ -115,6 +115,10 @@ def portable_class(cls=None, name=None):
 ORIGIN = ["https://app-test.anvil.app"]
 
 
+def get_api_origin(*a):
+    return "http://localhost/_/api"
+
+
 def get_app_origin(*a):
     return ORIGIN[0]
 

@@ -73,6 +73,10 @@ def ctx(need_company=True):
         if need_company:
             raise anvil.server.PermissionDenied("Your account isn't linked to anyone in this company.")
         return Ctx(user, company, None, None)
+    if has_left(me):  # their last day has passed: no more access (they may still start or join another workspace)
+        if need_company:
+            raise anvil.server.PermissionDenied("Your access to this company ended on your last day.")
+        return Ctx(user, None, None, None)
     emp = me
     view = anvil.server.session.get("view_as")
     if view and me["role"] == "admin":
@@ -80,6 +84,51 @@ def ctx(need_company=True):
         if other is not None and other["company"] == company:
             emp = other
     return Ctx(user, company, me, emp)
+
+
+def has_left(e, today=None):
+    """Left the company: ended by HR, or the last working day is in the past."""
+    if e["status"] == "terminated":
+        return True
+    return e["end_date"] is not None and e["end_date"] < (today or C.now().date())
+
+
+def settle(company):
+    """Move statuses the calendar has decided: people whose start date came are active, people whose last day passed
+    have left. Called by the pages that list people; each move is in the change history."""
+    today = C.now().date()
+    for e in list(app_tables.employees.search(company=company)):
+        if e["status"] != "terminated" and has_left(e, today):
+            old, new, when = e["status"], "terminated", e["end_date"]
+        elif e["status"] == "onboarding" and e["start_date"] is not None and e["start_date"] <= today:
+            old, new, when = "onboarding", "active", e["start_date"]
+        else:
+            continue
+        e["status"] = new
+        log(company, e, "status", "Status", old, new, "Automatic", effective=when, demo=bool(e["is_demo"]))
+
+
+def pack_unlocked(cx):
+    """The one-time pack is per company: it counts when the caller or any HR admin of the company has bought it."""
+    from . import Lifetime
+    s = Lifetime.settings()
+    if not Lifetime.gate_on(s) or Lifetime.unlocked(cx.user, s):
+        return True
+    return any(e["user"] is not None and Lifetime.unlocked(e["user"], s)
+               for e in app_tables.employees.search(company=cx.company, role="admin"))
+
+
+def pack_locked(feature):
+    """The reply a page turns into the offer (state.pack_call)."""
+    return {"ok": False, "locked": feature, "error": "%s is part of the Planning pack (one payment per company)." % feature}
+
+
+@anvil.server.callable(require_user=True)
+def pack_status():
+    cx = ctx()
+    from . import Lifetime
+    return {"gate": Lifetime.gate_on(), "unlocked": pack_unlocked(cx), "price": Lifetime.settings()["price"],
+            "is_admin": cx.is_admin}
 
 
 def require_admin(cx):
@@ -243,6 +292,8 @@ def me_extras(user):
         return {"company": None, "role": None, "emp_id": None, "viewing_as": None}
     me = app_tables.employees.get(company=company, user=user)
     cx = ctx(need_company=False)
+    if me is not None and cx.company is None:   # they have left this company
+        return {"company": None, "role": None, "emp_id": None, "viewing_as": None, "left_company": company["name"]}
     has_reports = cx.emp is not None and len(app_tables.employees.search(company=company, manager=cx.emp)) > 0
     return {"company": company["name"], "company_slug": company["slug"], "currency": company["currency"] or "CAD",
             "role": cx.role if me is not None else None, "real_role": me["role"] if me is not None else None,
@@ -419,7 +470,7 @@ def remove_sample():
     return C.ok(removed=n)
 
 
-EXPORT_TABLES = ["employees", "changes", "leave_types", "holidays", "leave_requests", "jobs", "candidates", "checklists",
+EXPORT_TABLES = ["employees", "changes", "leave_types", "holidays", "leave_requests", "leave_adjustments", "jobs", "candidates", "checklists",
                  "tasks", "review_cycles", "reviews", "goals", "kudos", "surveys", "survey_answers", "policies", "acks",
                  "announcements", "assets", "files"]
 
@@ -445,7 +496,7 @@ def export_company():
         for r in getattr(app_tables, t).search(company=cx.company):
             d = {"id": r.get_id()}
             for k, v in dict(r).items():
-                if k in ("company", "invite_code", "media"):
+                if k in ("company", "invite_code", "feed_token", "media"):
                     continue
                 d[k] = _plain(v)
             rows.append(d)

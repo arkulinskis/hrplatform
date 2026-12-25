@@ -8,13 +8,20 @@
     FREE_CAPS  the same limits for free users, e.g. {"scans": 3}
 Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; edit freely afterwards.
 """
-APP_NAME = "HR Platform"
+APP_NAME = "HR Platform Planning pack"
 FREE = [
-    "Every paid feature, for good",
+    "All your records, time off, hiring, onboarding, reviews and policies",
+    "Reports for today with any fields, filters and groups, as CSV",
+    "The company model and flat org chart, with picture export",
+    "Payroll export and the full export of your company",
 ]
 PAID = [
-    "Every paid feature, for good",
+    "Reports as the company was on any past date",
+    "What changed between two dates: joined, left, moved, pay",
+    "The org chart and company model on a past date",
+    "As many saved reports as you need",
+    "One payment covers every HR admin in your company",
 ]
-PRICE = 34
+PRICE = 149
 CAPS = {}
 FREE_CAPS = {}

@@ -54,6 +54,7 @@ def celebrations(cx, people, today, days=30):
 @anvil.server.callable(require_user=True)
 def get_home():
     cx = W.ctx()
+    W.settle(cx.company)
     today = C.now().date()
     people = W.active_people(cx.company)
     needs = []

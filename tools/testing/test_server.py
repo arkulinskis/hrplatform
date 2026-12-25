@@ -373,6 +373,86 @@ assert pay["count"] > 10
 bad(call("payroll_export", "2099-06-30", "2099-06-01"))
 exp = ok(call("export_company"))
 assert '"employees"' in exp["json"] and "invite_code" not in exp["json"]
+# reports on any day (New Dawn)
+opt = call("report_options")
+vkey = [f["key"] for f in opt["fields"] if f["label"] == "Vacation days left"][0]
+rr = ok(call("run_report", {"fields": ["title", "manager", "pay_year", vkey, "bogus"], "group": "department"}))
+assert rr["count"] > 10 and len(rr["head"]) == 5 and rr["groups"] and rr["groups"][0]["pay"]
+kid = T.employees.get(work_email="ada@acme.example")
+hist = T.employees.search(first_name="Kwame")[0]
+kw_old = T.changes.search(employee=hist, field="Pay rate", new="150000")[0]
+AO = M["AsOf"]
+tl = AO.Timeline(hist["company"])
+assert tl.value(hist, "pay_rate", kw_old["effective"]) == 150000
+assert tl.value(hist, "pay_rate", kw_old["effective"] - dt.timedelta(days=1)) == float(kw_old["old"]), "a raise counts from its own day"
+long_ago = (now.date() - dt.timedelta(days=400)).isoformat()
+past = ok(call("run_report", {"fields": ["title", vkey], "filters": {}}, long_ago))
+assert 0 < past["count"] < rr["count"], "people who had not started are not in an old report"
+bad(call("run_report", {}, "2099-01-01"))
+cmp_ = ok(call("compare_days", long_ago, None, True))
+assert cmp_["joined"] and cmp_["left"] and cmp_["moved"] and cmp_["pay"] and cmp_["after"] - cmp_["before"] == len(cmp_["joined"]) - len(cmp_["left"])
+bad(call("compare_days", "2026-05-01", "2026-04-01"))
+old_org = call("org_chart", long_ago)
+assert 0 < len(old_org["nodes"]) < len(call("org_chart")["nodes"])
+ok(call("save_report", "Headcount", {"fields": ["title"], "group": "location"}))
+ok(call("save_report", "headcount", {"fields": ["title", "status"]}))
+assert len(ok(call("save_report", "Pay", {"fields": ["pay"]}))["saved"]) == 2
+# the pack: checked on the server, one buyer covers the company
+anvil.secrets.SECRETS["stripe_secret_key"] = "sk_test_x"
+assert call("pack_status")["gate"] and not call("pack_status")["unlocked"]
+assert bad(call("run_report", {}, long_ago))["locked"] and bad(call("compare_days", long_ago))["locked"]
+assert bad(call("org_chart", long_ago))["locked"] and bad(call("save_report", "Third", {}))["locked"]
+ok(call("save_report", "Pay", {"fields": ["pay_year"]})), "changing a saved one stays possible"
+ok(call("run_report", {"fields": ["title"]}))
+buyer = T.lifetime_purchases.add_row(user=hr, email="hr@example.com", status="paid", created=now)
+ok(call("run_report", {}, long_ago))
+buyer.delete()
+del anvil.secrets.SECRETS["stripe_secret_key"]
+ok(call("delete_report", "Pay"))
+as_user(eve)
+for fn, args in [("run_report", ({},)), ("report_options", ()), ("compare_days", (long_ago,)), ("save_report", ("X1", {})),
+                 ("delete_report", ("X1",)), ("org_chart", (long_ago,)), ("adjust_balance", (priya["id"], vac["id"], 1, "why"))]:
+    assert denied(fn, *args), fn
+# balances: half days, part years, carry-over, corrections, the calendar link
+half = ok(call("request_time_off", vac["id"], "2099-09-01", "2099-09-01", "", None, "am"))["request"]
+assert half["days"] == 0.5 and half["part"] == "am"
+bad(call("request_time_off", vac["id"], "2099-09-01", "2099-09-01", "", None, "am"))
+ok(call("request_time_off", vac["id"], "2099-09-01", "2099-09-01", "", None, "pm"))
+bad(call("request_time_off", vac["id"], "2099-09-02", "2099-09-03", "", None, "pm"))
+LV = M["Leave"]
+pr, vt = T.employees.get_by_id(priya["id"]), T.leave_types.get_by_id(vac["id"])
+y = now.year
+keep = (pr["start_date"], vt["allowance"], pr["company"]["created"])
+pr["start_date"], vt["allowance"], vt["prorate"], vt["carry_max"] = dt.date(y, 7, 2), 20, True, 5
+assert LV.entitlement(pr, vt, y) == 10 and LV.entitlement(pr, vt, y - 1) == 0
+pr["start_date"] = dt.date(y - 3, 1, 1)
+b0 = [b for b in LV.balances(pr) if b["type_id"] == vac["id"]][0]
+assert b0["carried"] == 0, "no carry-over from a year the app never saw"
+pr["company"]["created"] = now.replace(year=y - 2)
+assert [b for b in LV.balances(pr) if b["type_id"] == vac["id"]][0]["carried"] == 5
+as_user(hr)
+bad(call("adjust_balance", priya["id"], vac["id"], "lots", "why"))
+adj = ok(call("adjust_balance", priya["id"], vac["id"], "-1.5", "Taken before we moved here"))
+assert [b for b in adj["balances"] if b["type_id"] == vac["id"]][0]["adjusted"] == -1.5
+pr["start_date"], vt["allowance"], pr["company"]["created"] = keep
+vt["prorate"], vt["carry_max"] = False, 0
+assert all("clash" in a for a in call("timeoff_overview")["approvals"])
+as_user(eve)
+assert ok(call("calendar_link"))["urls"] is None
+key = ok(call("calendar_link", "create"))["urls"]["all"].split("key=")[1]
+feed = anvil.server.ENDPOINTS["/calendar"]
+cal = feed(key=key)
+assert cal.status == 200 and "is out" in cal.body and "Sick" not in cal.body and "Vacation" not in cal.body
+assert feed(key="x" * 30).status == 404 and feed().status == 404
+# leavers: no access after the last day, statuses move by themselves
+as_user(hr)
+pr["end_date"] = now.date() - dt.timedelta(days=1)
+as_user(eve)
+assert denied("list_people") and call("get_me")["company"] is None and feed(key=key).status == 404
+as_user(hr)
+call("list_people")
+assert pr["status"] == "terminated"
+pr.update(end_date=None, status="active")
 ok(call("save_list", "departments", ["Leadership", "People", "Engineering", "Design", "Sales", "Operations", "Legal"]))
 bad(call("save_list", "departments", []))
 ok(call("save_list", "onboarding", [{"title": "Say hello", "role": "manager", "day": 0}, {"title": ""}]))
@@ -403,7 +483,7 @@ assert "email" in r["tables"]["users"] and "title" in r["tables"]["employees"] a
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "get_me", "session_ping", "submit_feedback", "legal_state", "legal_accept",
-          "careers_page", "apply_to_job", "lifetime_status", "lifetime_confirm",}
+          "careers_page", "apply_to_job", "lifetime_status", "lifetime_confirm"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

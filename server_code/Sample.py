@@ -333,7 +333,8 @@ def seed(company, me=None):
 
 
 SAMPLE_TABLES = ["survey_done", "survey_answers", "surveys", "acks", "policies", "announcements", "kudos", "reviews",
-                 "review_cycles", "goals", "tasks", "checklists", "candidates", "jobs", "leave_requests", "assets",
+                 "review_cycles", "goals", "tasks", "checklists", "candidates", "jobs", "leave_adjustments", "leave_requests",
+                 "assets",
                  "files", "changes"]
 
 

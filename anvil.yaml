@@ -524,6 +524,11 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 31
+        width: 200
+      name: feed_token
+      type: string
     indexes: []
     server: full
     title: Employees
@@ -856,6 +861,60 @@ db_schema:
     indexes: []
     server: full
     title: Kudos
+  leave_adjustments:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: employee
+      target: employees
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: leave_type
+      target: leave_types
+      type: link_single
+    - admin_ui:
+        order: 3
+        width: 200
+      name: year
+      type: number
+    - admin_ui:
+        order: 4
+        width: 200
+      name: days
+      type: number
+    - admin_ui:
+        order: 5
+        width: 200
+      name: reason
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: by_name
+      type: string
+    - admin_ui:
+        order: 7
+        width: 200
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 8
+        width: 200
+      name: is_demo
+      type: bool
+    indexes: []
+    server: full
+    title: Time off corrections
   leave_requests:
     client: none
     columns:
@@ -927,6 +986,11 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 13
+        width: 200
+      name: part
+      type: string
     indexes: []
     server: full
     title: Time off requests
@@ -969,6 +1033,16 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 7
+        width: 200
+      name: prorate
+      type: bool
+    - admin_ui:
+        order: 8
+        width: 200
+      name: carry_max
+      type: number
     indexes: []
     server: full
     title: Leave types
