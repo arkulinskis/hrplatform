@@ -1653,7 +1653,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/hr-time.css?v=12a08a5bdd">
     <link rel="stylesheet" href="_/theme/hr-hiring.css?v=405331a7b0">
     <link rel="stylesheet" href="_/theme/hr-perf.css?v=eb51820895">
-    <link rel="stylesheet" href="_/theme/hr-nd.css?v=d45bd86fef">
+    <link rel="stylesheet" href="_/theme/hr-nd.css?v=418da7835e">
     <script src="_/theme/hr-engines.js?v=09e1634e07"></script>
     <script defer src="_/theme/hr-nd.js?v=752f293f9e"></script>
 package_name: HR_Platform
