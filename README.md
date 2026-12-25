@@ -51,13 +51,19 @@ stored without names, shown after 3 answers).
 **Policies and news.** Policies people acknowledge (who and when; editing asks everyone again), announcements (pinned
 first).
 
+**Re-org plans (HR).** `#plans`: move people and add positions in a private draft, by dragging on the model or from a list;
+see direct reports, gaps, levels and pay per team, today against the draft; then carry it out today or on a later day
+(Planning pack; one draft is free). It goes through the normal dated history, and new positions become draft jobs in Hiring.
+**Your own fields (HR).** Settings, "Your own fields": text, number, date, choice or yes/no, each seen by HR only, managers
+and/or the person. They show on profiles, work as report columns and groups, and fill from the CSV import.
+
 **Any day (HR).** Reports are built from the columns you pick, filtered and grouped, for today or (Planning pack) as the
 company was on a past date; "What changed" lists joined, left, moved and pay between two dates. The org chart is a 3D model
 you turn and step through by team, with a list beside it, a flat chart and a picture export. Time off knows half days, part
 years, carried days and corrections with a reason, shows team clashes on approvals, and has a private calendar address.
 
 **Planning pack.** $149 once per company (`server_code/lifetime_config.py`), off until the App Secret `stripe_secret_key` is
-set. It covers past dates, comparing dates and more than one saved report. Data export, payroll export, privacy and the
+set. It covers past dates, comparing dates, carrying out re-org plans, and more than one draft or saved report. Data export, payroll export, privacy and the
 anonymous pulse are never part of it.
 
 **Reports (HR).** Headcount, starting soon, on leave, 12-month turnover, new hires, regretted leavers; charts for the

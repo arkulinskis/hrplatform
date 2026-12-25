@@ -10,7 +10,7 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [x] P1 Effective-dated job and pay changes, kept as a history (who, what, when it takes effect)
 - [x] P1 Status lifecycle: starting soon, active, on leave, left (with rehire)
 - [x] P1 Bulk import from a pasted spreadsheet (CSV/TSV, headers matched by name, preview with problems, managers by email)
-- [ ] P1 Custom fields (text, number, date, dropdown) per section
+- [x] P1 Your own fields on people (text, number, date, choice, yes/no; who sees each; reports, import, export)
 - [~] P1 Profile photo and pronouns (pronouns built; initials avatars instead of photos)
 - [x] P2 Private HR notes on an employee (HR admins only)
 - [ ] P2 Custom tables (certifications, dependants)
@@ -29,7 +29,7 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [ ] P3 Org chart as PDF, print layout
 - [ ] P2 Team pages (members, lead, description)
 - [ ] P3 "Ask me about" skills on profiles
-- [ ] P3 Re-org planning (drag and drop scenarios)
+- [x] P3 Re-org plans: private drafts, drag or pick, effect on teams and pay, carried out on a chosen day (pack)
 
 ## Hiring (ATS)
 - [x] P1 Job openings with description, team, location, salary range, hiring manager, status
@@ -76,7 +76,7 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [ ] P3 Waiting periods, expiry of carried days
 - [x] P2 Half days
 - [ ] P3 Time off in hours
-- [ ] P2 Manual balance adjustments with an audit trail
+- [x] P2 Manual balance adjustments with an audit trail
 - [x] P2 Calendar feed (iCal), everyone or your team, never the leave type
 - [ ] P2 Blackout dates and minimum staffing warnings
 - [ ] P3 Long leave with return-to-work tasks, time off in lieu

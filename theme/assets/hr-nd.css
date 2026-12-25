@@ -14,6 +14,7 @@
 .org-when { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -6px 0 12px; }
 .org-date { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
 .org-date input { width: auto; }
+.anvil-role-org-past.anvil-role-org-done { background: var(--c-brand-soft); }
 .anvil-role-org-past { background: var(--c-warn-soft); color: var(--c-ink); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 12px; }
 .org-split { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 12px 32px; align-items: start; }
 .org-stage { min-width: 0; }
@@ -138,7 +139,9 @@ div.hr-bal { background: none; border: 0; padding: 4px 0; }
 /* ---------------------------------------------------------------- profile: one open page beside a dated timeline */
 .pp .hr-panel, .st-page .hr-panel { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
 .pp .hr-cols { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px 72px; }
-.pp .hr-panel + .hr-panel, .pp .hr-lock { margin-top: 34px; }
+/* room below each part, not above the next: hidden parts leave an empty holder between two of them, so '+' never matches */
+.pp .hr-panel { padding-bottom: 38px; } .pp .hr-lock { margin: 0 0 38px; }
+.anvil-role-pp-own .hr-kv > div { min-width: 0; }
 .ui .pp .hr-sec-head h2, .ui .st-page h2.hr-h { font: 500 1.35rem/1.25 var(--font-display); }
 .pp .hr-kv { gap: 0 16px; grid-template-columns: minmax(130px, 32%) minmax(0, 1fr); }
 .pp .hr-kv > :is(dt, dd, div, .anvil-label) { padding: 9px 0; border-top: 1px solid var(--c-line); }
@@ -158,7 +161,7 @@ div.hr-bal { background: none; border: 0; padding: 4px 0; }
 }
 
 /* ---------------------------------------------------------------- settings: what it is on the left, the controls on the right */
-.st-page .hr-panel + .hr-panel { margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--c-line); }
+.st-page .hr-panel + .hr-panel, .st-page .st-data-sample { margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--c-line); }
 .st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); column-gap: 72px; }
 .st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) > :not(h2, .hr-lede) { grid-column: 2; }
 .st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) > h2 { grid-column: 1; grid-row: 1; margin: 0 0 8px; }
@@ -173,9 +176,11 @@ div.hr-bal { background: none; border: 0; padding: 4px 0; }
   .st-page :is(.st-company, .st-list, .st-data-import, .st-data-export, .st-data-sample) > .hr-lede { margin-bottom: 14px !important; }
 }
 
+
+.pl-page .btn, .pl-new button { white-space: nowrap; }
 /* questions asked with confirm(): the same buttons as everywhere else */
 .anvil-role-app-dialog .anvil-modal-footer button { font: 500 .92rem/1 var(--font-body); min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--m-outline); background: none; color: var(--c-brand); box-shadow: none; }
-.anvil-role-app-dialog .anvil-modal-footer button:last-child { background: var(--c-brand); border-color: var(--c-brand); color: var(--c-brand-ink); }
+.anvil-role-app-dialog .anvil-modal-footer .anvil-button:last-child button { background: var(--c-brand); border-color: var(--c-brand); color: var(--c-brand-ink); }
 
 /* ---------------------------------------------------------------- landing */
 .ui .ld .ytf h2 { max-width: none; }

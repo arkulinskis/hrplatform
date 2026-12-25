@@ -59,9 +59,9 @@ class Landing(LandingTemplate):
         self._stop(3)
         if lifetime.gate_on():
             s = lifetime.status()
-            self.price_answer.text = ("Yes: records, time off, hiring, reviews, today's reports and every export are free in early "
+            self.price_answer.text = ("Yes: records, time off, hiring, reviews, today's reports, one re-org draft and every export are free in early "
                                       "access. The Planning pack is $%g once per company, not a subscription. It adds reports and "
-                                      "the org chart on past dates, comparing two dates, and more saved reports." % s["price"])
+                                      "the org chart on past dates, comparing two dates, carrying out re-org plans, and more saved reports." % s["price"])
 
     def _stop(self, stop):
         d = company_at(stop)

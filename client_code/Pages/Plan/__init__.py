@@ -40,6 +40,8 @@ class Plan(PlanTemplate):
         self.sub.text = ("Only you can see this" if p["own"] and not p["shared"] else "All HR admins can see this" if p["own"]
                          else "Shared by %s with HR" % p["by"])
         self.banner.visible = not can
+        self.banner.role = ["org-past", "org-done"] if p["status"] == "applied" else ["org-past"]
+        self.find_label.text = "Who moves?" if can else "Find someone"
         if p["status"] == "scheduled":
             self.banner.text = "Planned for %s. Nothing changes for anyone before that day. Take it off the calendar to edit it." % state.fmt_date(p["apply_on"])
         elif not can:

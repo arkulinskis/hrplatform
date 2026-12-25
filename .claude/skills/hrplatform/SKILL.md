@@ -127,6 +127,12 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
   (loaded last) unboxes home, reports, landing. One solid surface per screen, the rest flows.
 - `server_code/AsOf.py`: `Timeline(company)` rebuilds any day from `job_changes`. Every job or pay edit MUST log its change, or
   past reports are wrong. `Workspace.settle(company)` moves onboarding to active and past-last-day to terminated.
+- `server_code/Plan.py`: re-org drafts (table `org_drafts`). A draft belongs to one HR admin until shared; never list, export or
+  open someone else's private draft, also not in "preview as". `run_due` carries out scheduled plans from `Workspace.settle`.
+- `server_code/Fields.py`: a company's own fields (definitions in `company.settings["fields"]`, values in `employees.custom`).
+  Always go through `visible()` for reading and `set_values()` for writing: they check who may see a field and log the change.
+- The profile timeline (Pages/Person `_timeline`) reads the same history rows; `pay_effective` must match the logged pay change.
+- Hidden named elements leave an empty `anvil-dropzone` between sections: use padding on each section, not `a + b` margins.
 - `server_code/Leave.py` `balances()`: allowance (part year) + carried + adjusted - used. Table `leave_adjustments`.
 - 3D: `theme/assets/hr-nd.js` `HR.model` (Components/OrgModel). Draws only while something moves. Phones over 18 people: two steps.
 - Planning pack: server `pack_locked("...")` when `not pack_unlocked(cx)`; client `pack.call(...)` opens the offer on that reply.

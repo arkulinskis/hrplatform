@@ -163,8 +163,10 @@ def seed(company, me=None):
                             effective=start, by_name="People team", when=now - dt.timedelta(days=max(0, int(yrs * 365))),
                             is_demo=True))
         if yrs > 1.5 and not hourly:
+            raised = today - dt.timedelta(days=int((yrs % 1) * 300) + 30)
+            e["pay_effective"] = raised
             changes.append(dict(company=company, employee=e, kind="pay", field="Pay rate", old="%g" % round(pay * 0.94),
-                                new="%g" % pay, effective=today - dt.timedelta(days=int((yrs % 1) * 300) + 30),
+                                new="%g" % pay, effective=raised,
                                 by_name="People team", when=now - dt.timedelta(days=40), is_demo=True))
     for row in PEOPLE:
         key, mgr = row[0], row[8]
