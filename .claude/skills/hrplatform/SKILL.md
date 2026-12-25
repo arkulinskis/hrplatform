@@ -129,6 +129,8 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
   past reports are wrong. `Workspace.settle(company)` moves onboarding to active and past-last-day to terminated.
 - `server_code/Plan.py`: re-org drafts (table `org_drafts`). A draft belongs to one HR admin until shared; never list, export or
   open someone else's private draft, also not in "preview as". `run_due` carries out scheduled plans from `Workspace.settle`.
+- `server_code/Later.py`: job/pay changes dated after today wait in `employees.planned` until `settle` or `get_person` runs. HR
+  only: never send `planned` to the person, a manager or "preview as". They are logged on the day they take effect.
 - `server_code/Fields.py`: a company's own fields (definitions in `company.settings["fields"]`, values in `employees.custom`).
   Always go through `visible()` for reading and `set_values()` for writing: they check who may see a field and log the change.
 - The profile timeline (Pages/Person `_timeline`) reads the same history rows; `pay_effective` must match the logged pay change.

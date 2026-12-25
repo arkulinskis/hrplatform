@@ -5,7 +5,7 @@ from ... import router, state
 
 
 class EventRow(EventRowTemplate):
-    """A birthday or work anniversary: {kind, person, person_id, initials, tone, date, in, text}."""
+    """A birthday, a work anniversary or (HR) a change waiting for its day: {kind, person, person_id, initials, tone, date, in, text}."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
@@ -15,4 +15,4 @@ class EventRow(EventRowTemplate):
         self.mon.text = state.MONTHS[int(it["date"][5:7]) - 1]
         when = "today" if it["in"] == 0 else "tomorrow" if it["in"] == 1 else "in %d days" % it["in"]
         self.what.text = "%s, %s" % (it["text"], when)
-        self.icon.classes.add("ic-gift" if it["kind"] == "birthday" else "ic-award")
+        self.icon.classes.add({"birthday": "ic-gift", "change": "ic-edit"}.get(it["kind"], "ic-award"))

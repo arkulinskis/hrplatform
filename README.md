@@ -54,6 +54,8 @@ first).
 **Re-org plans (HR).** `#plans`: move people and add positions in a private draft, by dragging on the model or from a list;
 see direct reports, gaps, levels and pay per team, today against the draft; then carry it out today or on a later day
 (Planning pack; one draft is free). It goes through the normal dated history, and new positions become draft jobs in Hiring.
+**Later changes (HR).** A job or pay change with a later date waits on the record (`employees.planned`, `server_code/Later.py`),
+shows on the profile timeline and HR's home, and takes effect on its day; HR can take it back before then.
 **Your own fields (HR).** Settings, "Your own fields": text, number, date, choice or yes/no, each seen by HR only, managers
 and/or the person. They show on profiles, work as report columns and groups, and fill from the CSV import.
 

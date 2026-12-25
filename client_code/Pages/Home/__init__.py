@@ -49,6 +49,8 @@ class Home(HomeTemplate):
         self.no_out.visible = not out
         self.events_panel.items = d["celebrations"]
         self.no_events.visible = not d["celebrations"]
+        self.changes_panel.items = d.get("changes") or []
+        self.changes_part.visible = bool(d.get("changes"))
         joiners = [{"id": j["id"], "name": j["name"], "initials": j["initials"], "tone": j["tone"],
                     "sub": "%s · %s %s" % (j["title"] or j["department"], "starts" if j["start_date"] > today else "joined",
                                            state.fmt_date(j["start_date"], False))} for j in d["joiners"]]

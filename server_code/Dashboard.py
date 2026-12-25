@@ -51,6 +51,19 @@ def celebrations(cx, people, today, days=30):
     return sorted(out, key=lambda x: (x["in"], x["person"]))
 
 
+def _waiting(people, today):
+    """For HR: job and pay changes set for a later day. No amounts here: a home page is read over shoulders."""
+    from . import Later
+    out = []
+    for e in people:
+        for w in Later.view(e):
+            day = dt.date.fromisoformat(w["on"])
+            out.append({"kind": "change", "person": W.name(e), "person_id": e.get_id(), "initials": W.initials(e),
+                        "tone": W.tone(e), "date": w["on"], "in": (day - today).days,
+                        "text": "%s changes" % " and ".join(s[0] if i == 0 else s[0].lower() for i, s in enumerate(w["show"][:2]))})
+    return sorted(out, key=lambda x: (x["date"], x["person"]))[:8]
+
+
 @anvil.server.callable(require_user=True)
 def get_home():
     cx = W.ctx()
@@ -91,6 +104,7 @@ def get_home():
          "balances": [b for b in Leave.balances(cx.emp) if not b["unlimited"]][:3],
          "is_admin": cx.is_admin, "viewing_as": cx.viewing_as, "today": today.isoformat()}
     if cx.is_admin:
+        d["changes"] = _waiting(people, today)
         d["stats"] = {"headcount": len([e for e in people if e["status"] != "onboarding"]),
                       "starting": len([e for e in people if e["status"] == "onboarding"]),
                       "open_jobs": len(app_tables.jobs.search(company=cx.company, status="open")),

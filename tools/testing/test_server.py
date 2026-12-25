@@ -211,10 +211,12 @@ r = ok(call("update_person", kwame["id"], "job", {"title": "Principal Engineer",
 assert kwr["title"] != "Principal Engineer" and kwr["work_email"] == "kw@acme.example", "an email address counts at once"
 assert [w["section"] for w in r["person"]["planned"]] == ["pay", "job"]
 as_user(kwr["user"] or eve)
+assert "changes" not in call("get_home")
 assert "planned" not in call("get_person", kwame["id"])["person"], "nobody outside HR sees what is waiting"
 assert denied("cancel_planned", kwame["id"], r["person"]["planned"][0]["id"])
 as_user(hr)
 kw_title = kwr["title"]
+assert [c["text"] for c in call("get_home")["changes"] if c["person_id"] == kwame["id"]] == ["Pay rate changes", "Job title changes"]
 ok(call("cancel_planned", kwame["id"], r["person"]["planned"][1]["id"])); bad(call("cancel_planned", kwame["id"], "nope"))
 kwr["planned"] = {"items": [dict(kwr["planned"]["items"][0], on=now.date().isoformat())]}
 call("list_people")

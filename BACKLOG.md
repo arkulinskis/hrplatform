@@ -8,6 +8,7 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [x] P1 Employee profile: personal, contact, address, emergency contact
 - [x] P1 Job info: title, team, location, manager, employment type, start date, access level
 - [x] P1 Effective-dated job and pay changes, kept as a history (who, what, when it takes effect)
+- [x] P1 Changes dated later wait for their day, visible to HR only, can be taken back
 - [x] P1 Status lifecycle: starting soon, active, on leave, left (with rehire)
 - [x] P1 Bulk import from a pasted spreadsheet (CSV/TSV, headers matched by name, preview with problems, managers by email)
 - [x] P1 Your own fields on people (text, number, date, choice, yes/no; who sees each; reports, import, export)
