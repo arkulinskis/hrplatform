@@ -13,10 +13,12 @@ FREE = [
     "All your records, time off, hiring, onboarding, reviews and policies",
     "Reports for today with any fields, filters and groups, as CSV",
     "The company model and flat org chart, with picture export",
+    "One re-org draft, with everything it would change",
     "Payroll export and the full export of your company",
 ]
 PAID = [
     "Reports as the company was on any past date",
+    "Re-org plans carried out on the day you choose, and as many drafts as you need",
     "What changed between two dates: joined, left, moved, pay",
     "The org chart and company model on a past date",
     "As many saved reports as you need",

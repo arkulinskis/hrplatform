@@ -529,6 +529,11 @@ db_schema:
         width: 200
       name: feed_token
       type: string
+    - admin_ui:
+        order: 32
+        width: 200
+      name: custom
+      type: simpleObject
     indexes: []
     server: full
     title: Employees
@@ -1103,6 +1108,74 @@ db_schema:
     indexes: []
     server: full
     title: Lifetime purchases
+  org_drafts:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: owner
+      target: employees
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: by_name
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: name
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: data
+      type: simpleObject
+    - admin_ui:
+        order: 5
+        width: 200
+      name: shared
+      type: bool
+    - admin_ui:
+        order: 6
+        width: 200
+      name: status
+      type: string
+    - admin_ui:
+        order: 7
+        width: 200
+      name: apply_on
+      type: date
+    - admin_ui:
+        order: 8
+        width: 200
+      name: result
+      type: simpleObject
+    - admin_ui:
+        order: 9
+        width: 200
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 10
+        width: 200
+      name: updated
+      type: datetime
+    - admin_ui:
+        order: 11
+        width: 200
+      name: is_demo
+      type: bool
+    indexes: []
+    server: full
+    title: Re-org drafts
   policies:
     client: none
     columns:

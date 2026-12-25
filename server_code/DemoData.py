@@ -11,7 +11,7 @@ from . import common as C
 
 DEMO_NAME = "Larkspur Studio"
 # Tables that hold demo rows (each has company + is_demo). Children before parents.
-DEMO_TABLES = ["survey_done", "survey_answers", "surveys", "acks", "policies", "announcements", "kudos", "reviews",
+DEMO_TABLES = ["org_drafts", "survey_done", "survey_answers", "surveys", "acks", "policies", "announcements", "kudos", "reviews",
                "review_cycles", "goals", "tasks", "checklists", "candidates", "jobs", "leave_adjustments",
                "leave_requests", "assets",
                "files", "changes", "holidays", "leave_types", "employees"]

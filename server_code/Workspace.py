@@ -106,6 +106,8 @@ def settle(company):
             continue
         e["status"] = new
         log(company, e, "status", "Status", old, new, "Automatic", effective=when, demo=bool(e["is_demo"]))
+    from . import Plan
+    Plan.run_due(company)
 
 
 def pack_unlocked(cx):
@@ -472,7 +474,7 @@ def remove_sample():
 
 EXPORT_TABLES = ["employees", "changes", "leave_types", "holidays", "leave_requests", "leave_adjustments", "jobs", "candidates", "checklists",
                  "tasks", "review_cycles", "reviews", "goals", "kudos", "surveys", "survey_answers", "policies", "acks",
-                 "announcements", "assets", "files"]
+                 "announcements", "assets", "files", "org_drafts"]
 
 
 def _plain(v):
@@ -494,6 +496,8 @@ def export_company():
     for t in EXPORT_TABLES:
         rows = []
         for r in getattr(app_tables, t).search(company=cx.company):
+            if t == "org_drafts" and r["owner"] != cx.me and not r["shared"]:
+                continue   # another HR admin's private draft
             d = {"id": r.get_id()}
             for k, v in dict(r).items():
                 if k in ("company", "invite_code", "feed_token", "media"):

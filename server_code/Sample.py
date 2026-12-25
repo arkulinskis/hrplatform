@@ -329,10 +329,12 @@ def seed(company, me=None):
             assets.append(dict(company=company, employee=e, kind="Badge", name="Office badge", serial="B-%03d" % i,
                                assigned=e["start_date"] or today, is_demo=True))
     app_tables.assets.add_rows(assets)
+    from . import Plan
+    Plan.sample(company, me, emp)
     return len(emp)
 
 
-SAMPLE_TABLES = ["survey_done", "survey_answers", "surveys", "acks", "policies", "announcements", "kudos", "reviews",
+SAMPLE_TABLES = ["org_drafts", "survey_done", "survey_answers", "surveys", "acks", "policies", "announcements", "kudos", "reviews",
                  "review_cycles", "goals", "tasks", "checklists", "candidates", "jobs", "leave_adjustments", "leave_requests",
                  "assets",
                  "files", "changes"]

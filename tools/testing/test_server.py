@@ -413,6 +413,67 @@ as_user(eve)
 for fn, args in [("run_report", ({},)), ("report_options", ()), ("compare_days", (long_ago,)), ("save_report", ("X1", {})),
                  ("delete_report", ("X1",)), ("org_chart", (long_ago,)), ("adjust_balance", (priya["id"], vac["id"], 1, "why"))]:
     assert denied(fn, *args), fn
+# re-org planner: private drafts, consequences, carried out on a day
+as_user(eve)
+for fn, args in [("list_plans", ()), ("new_plan", ()), ("get_plan", ("x",)), ("plan_move", ("x", "y", {})), ("plan_undo", ("x", "y")),
+                 ("plan_role", ("x", {})), ("plan_details", ("x",)), ("delete_plan", ("x",)), ("schedule_plan", ("x", "2099-01-01")),
+                 ("unschedule_plan", ("x",))]:
+    assert denied(fn, *args), fn
+as_user(hr)
+smp = [p for p in ok(call("list_plans"))["plans"] if p["sample"]][0]
+v = ok(call("get_plan", smp["id"]))["plan"]
+assert len(v["changes"]) == 3 and v["roles"] and any("becomes a manager" in g["text"] for g in v["gaps"])
+assert v["pay"]["total0"] != v["pay"]["total1"] and [r for r in v["pay"]["rows"] if r["team"] == "Platform"][0]["n1"] == 4
+pid = ok(call("new_plan", "Sales under the CTO"))["id"]
+byname = {n["name"]: n["id"] for n in v["today"]["nodes"]}
+grace, mateus, amara, oliver = byname["Grace Kim"], byname["Mateus Silva"], byname["Amara Okafor"], byname["Oliver Bennett"]
+v = ok(call("plan_move", pid, grace, {"manager": mateus, "title": "VP Sales"}))["plan"]
+assert len(v["changes"]) == 1 and "VP Sales" in v["changes"][0]["text"]
+assert "below" in bad(call("plan_move", pid, mateus, {"manager": oliver}))["error"]
+bad(call("plan_move", pid, grace, {"manager": grace})); bad(call("plan_move", pid, "nope", {}))
+assert not ok(call("plan_move", pid, oliver, {"title": "X"}))["plan"]["today"]["nodes"] == []
+assert len(ok(call("plan_undo", pid, oliver))["plan"]["changes"]) == 1
+bad(call("plan_role", pid, {"title": "Rep", "pay": "lots"}))
+v = ok(call("plan_role", pid, {"title": "Sales Rep", "pay": "70000", "manager": grace, "department": "Sales"}))["plan"]
+assert v["roles"][0]["manager_name"] == "Grace Kim" and v["draft"]["open_roles"]
+# another HR admin can't see it until it is shared; view-as never opens someone else's
+other = T.employees.search(first_name="Kwame")[0]
+u2 = T.users.add_row(email="hr2@example.com", company=other["company"], enabled=True)
+other.update(user=u2, role="admin")
+as_user(u2)
+bad(call("get_plan", pid)); assert pid not in [p["id"] for p in call("list_plans")["plans"]]
+assert pid not in ok(call("export_company"))["json"]
+ok(call("view_as", T.employees.get(user=hr).get_id())); bad(call("get_plan", pid)); ok(call("view_as", None))
+as_user(hr)
+ok(call("plan_details", pid, None, True))
+as_user(u2)
+ok(call("get_plan", pid)); bad(call("delete_plan", pid)); bad(call("plan_details", pid, None, False))
+other.update(user=None, role="employee")
+as_user(hr)
+anvil.secrets.SECRETS["stripe_secret_key"] = "sk_test_x"
+tmr = now.date() + dt.timedelta(days=1)
+assert bad(call("schedule_plan", pid, tmr.isoformat()))["locked"] and bad(call("new_plan", "Second"))["locked"]
+del anvil.secrets.SECRETS["stripe_secret_key"]
+bad(call("schedule_plan", pid, "2020-01-01"))
+assert ok(call("schedule_plan", pid, tmr.isoformat()))["plan"]["status"] == "scheduled"
+gk = T.employees.get_by_id(grace)
+assert gk["manager"].get_id() == amara and gk["title"] == "Head of Sales", "nothing changes before the day"
+bad(call("plan_move", pid, grace, {"title": "Y"}))
+row = T.org_drafts.get_by_id(pid)
+row["apply_on"] = now.date()
+call("list_people")
+assert row["status"] == "applied" and gk["manager"].get_id() == mateus and gk["title"] == "VP Sales"
+assert T.changes.search(employee=gk, field="Manager", new="Mateus Silva")[0]["effective"] == now.date()
+assert T.jobs.search(title="Sales Rep")[0]["status"] == "draft"
+bad(call("unschedule_plan", pid)); ok(call("delete_plan", pid))
+# a plan whose move would now make a loop is skipped, not written
+pid = ok(call("new_plan"))["id"]
+gk["manager"] = T.employees.get_by_id(amara)
+ok(call("plan_move", pid, mateus, {"manager": grace}))
+gk["manager"] = T.employees.get_by_id(mateus)
+r = ok(call("schedule_plan", pid, now.date().isoformat()))["plan"]
+assert r["status"] == "applied" and r["result"]["skipped"] and T.employees.get_by_id(mateus)["manager"].get_id() == amara
+gk.update(manager=T.employees.get_by_id(amara), title="Head of Sales")
 # balances: half days, part years, carry-over, corrections, the calendar link
 half = ok(call("request_time_off", vac["id"], "2099-09-01", "2099-09-01", "", None, "am"))["request"]
 assert half["days"] == 0.5 and half["part"] == "am"
