@@ -140,6 +140,7 @@ def add_candidate(job_id, data):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def move_candidate(cand_id, stage):
     cx = W.ctx()
     c = _cand_in(cx, cand_id)
@@ -170,6 +171,7 @@ def rate_candidate(cand_id, rating):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def add_note(cand_id, text):
     cx = W.ctx()
     c = _cand_in(cx, cand_id)
@@ -185,6 +187,7 @@ def add_note(cand_id, text):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def hire_candidate(cand_id, start_date, title=""):
     """Hired: creates the employee (status onboarding), links them, starts their onboarding checklist."""
     cx = W.ctx()
@@ -225,7 +228,8 @@ def careers_page(slug):
         return C.fail("We couldn't find that careers page.")
     jobs = app_tables.jobs.search(tables.order_by("created", ascending=False), company=company, status="open")
     return C.ok(company=company["name"], slug=company["slug"], demo=bool(company["is_demo"]),
-                jobs=[_job(j, None, with_counts=False) for j in jobs])
+                jobs=[{k: v for k, v in _job(j, None, with_counts=False).items() if k not in ("manager", "manager_id")}
+                      for j in jobs])   # strangers read this: no names of people
 
 
 @anvil.server.callable

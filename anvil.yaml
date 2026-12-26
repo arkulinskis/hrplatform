@@ -1,5 +1,81 @@
 allow_embedding: false
 db_schema:
+  access_log:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: person
+      target: employees
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: kind
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: what
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: when
+      type: datetime
+    indexes: []
+    server: full
+    title: Access log
+  access_reviews:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: by
+      target: employees
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: by_name
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: when
+      type: datetime
+    - admin_ui:
+        order: 4
+        width: 200
+      name: checks
+      type: simpleObject
+    - admin_ui:
+        order: 5
+        width: 200
+      name: note
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: facts
+      type: simpleObject
+    indexes: []
+    server: full
+    title: Access reviews
   acks:
     client: none
     columns:
@@ -360,6 +436,16 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 8
+        width: 200
+      name: log_since
+      type: date
+    - admin_ui:
+        order: 9
+        width: 200
+      name: board_token
+      type: string
     indexes: []
     server: full
     title: Companies
@@ -539,6 +625,11 @@ db_schema:
         width: 200
       name: planned
       type: simpleObject
+    - admin_ui:
+        order: 34
+        width: 200
+      name: remind_token
+      type: string
     indexes: []
     server: full
     title: Employees
@@ -922,9 +1013,56 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 9
+        width: 200
+      name: batch
+      type: string
     indexes: []
     server: full
     title: Time off corrections
+  leave_imports:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: by_name
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 3
+        width: 200
+      name: kind
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: status
+      type: string
+    - admin_ui:
+        order: 5
+        width: 200
+      name: batch
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: summary
+      type: string
+    indexes: []
+    server: full
+    title: Time off imports
   leave_requests:
     client: none
     columns:
@@ -1000,6 +1138,11 @@ db_schema:
         order: 13
         width: 200
       name: part
+      type: string
+    - admin_ui:
+        order: 14
+        width: 200
+      name: batch
       type: string
     indexes: []
     server: full
@@ -1218,6 +1361,69 @@ db_schema:
     indexes: []
     server: full
     title: Policies
+  reminders:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: employee
+      target: employees
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: kind
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: label
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: due
+      type: date
+    - admin_ui:
+        order: 5
+        width: 200
+      name: warn
+      type: number
+    - admin_ui:
+        order: 6
+        width: 200
+      name: done_on
+      type: date
+    - admin_ui:
+        order: 7
+        width: 200
+      name: done_by
+      type: string
+    - admin_ui:
+        order: 8
+        width: 200
+      name: by_name
+      type: string
+    - admin_ui:
+        order: 9
+        width: 200
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 10
+        width: 200
+      name: is_demo
+      type: bool
+    indexes: []
+    server: full
+    title: Dates to watch
   review_cycles:
     client: none
     columns:
@@ -1320,6 +1526,184 @@ db_schema:
     indexes: []
     server: full
     title: Reviews
+  sign_docs:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: title
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: media
+      type: media
+    - admin_ui:
+        order: 3
+        width: 200
+      name: file_name
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: size
+      type: number
+    - admin_ui:
+        order: 5
+        width: 200
+      name: sha
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: message
+      type: string
+    - admin_ui:
+        order: 7
+        width: 200
+      name: due
+      type: date
+    - admin_ui:
+        order: 8
+        width: 200
+      name: by_name
+      type: string
+    - admin_ui:
+        order: 9
+        width: 200
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 10
+        width: 200
+      name: closed
+      type: bool
+    - admin_ui:
+        order: 11
+        width: 200
+      name: is_demo
+      type: bool
+    indexes: []
+    server: full
+    title: Documents to sign
+  signatures:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: doc
+      target: sign_docs
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: employee
+      target: employees
+      type: link_single
+    - admin_ui:
+        order: 3
+        width: 200
+      name: status
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: asked
+      type: datetime
+    - admin_ui:
+        order: 5
+        width: 200
+      name: opened
+      type: datetime
+    - admin_ui:
+        order: 6
+        width: 200
+      name: signed
+      type: datetime
+    - admin_ui:
+        order: 7
+        width: 200
+      name: typed_name
+      type: string
+    - admin_ui:
+        order: 8
+        width: 200
+      name: account
+      type: string
+    - admin_ui:
+        order: 9
+        width: 200
+      name: sha
+      type: string
+    - admin_ui:
+        order: 10
+        width: 200
+      name: reason
+      type: string
+    - admin_ui:
+        order: 11
+        width: 200
+      name: reminded
+      type: datetime
+    - admin_ui:
+        order: 12
+        width: 200
+      name: is_demo
+      type: bool
+    indexes: []
+    server: full
+    title: Signatures
+  suggestions:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: public_id
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: key_hash
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: messages
+      type: simpleObject
+    - admin_ui:
+        order: 4
+        width: 200
+      name: status
+      type: string
+    - admin_ui:
+        order: 5
+        width: 200
+      name: is_demo
+      type: bool
+    indexes: []
+    server: full
+    title: Suggestion box (no author)
   survey_answers:
     client: none
     columns:
@@ -1580,6 +1964,59 @@ db_schema:
     indexes: []
     server: full
     title: Users
+  welcomes:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: company
+      target: companies
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: employee
+      target: employees
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: token
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: data
+      type: simpleObject
+    - admin_ui:
+        order: 4
+        width: 200
+      name: until
+      type: date
+    - admin_ui:
+        order: 5
+        width: 200
+      name: opened_on
+      type: date
+    - admin_ui:
+        order: 6
+        width: 200
+      name: by_name
+      type: string
+    - admin_ui:
+        order: 7
+        width: 200
+      name: updated
+      type: datetime
+    - admin_ui:
+        order: 8
+        width: 200
+      name: is_demo
+      type: bool
+    indexes: []
+    server: full
+    title: First week pages
 metadata:
   description: Employee records, org chart, time off, hiring with a careers page, onboarding, reviews, eNPS and HR reports
     in one private workspace for small companies.

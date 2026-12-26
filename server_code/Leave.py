@@ -13,6 +13,7 @@ import anvil.tables.query as q
 
 from . import common as C
 from . import Workspace as W
+from . import Access
 
 PARTS = {"am": "morning", "pm": "afternoon"}
 COLORS = ["spruce", "amber", "sky", "plum", "clay", "slate"]
@@ -116,8 +117,10 @@ def _req(r, cx, show_type=True):
             "initials": W.initials(e), "tone": W.tone(e), "title": e["title"] or "" if e is not None else "",
             "type": (t["name"] if t is not None else "Time off") if show_type else "Time off",
             "color": (t["color"] if t is not None else "slate") if show_type else "slate",
-            "start": C.iso(r["start"]), "end": C.iso(r["end"]), "days": r["days"] or 0, "part": r["part"] or "", "note": r["note"] or "",
-            "status": r["status"], "decided_by": r["decided_by_name"] or "", "decision_note": r["decision_note"] or "",
+            "start": C.iso(r["start"]), "end": C.iso(r["end"]), "days": r["days"] or 0, "part": r["part"] or "",
+            # a colleague sees that someone is out, not why: the note and the answer to it are as private as the type
+            "note": (r["note"] or "") if show_type else "",
+            "status": r["status"], "decided_by": r["decided_by_name"] or "", "decision_note": (r["decision_note"] or "") if show_type else "",
             "created": C.iso(r["created"]), "mine": cx.emp is not None and e == cx.emp,
             "can_decide": can_decide(cx, r), "can_cancel": _can_cancel(cx, r)}
 
@@ -194,7 +197,8 @@ def timeoff_overview(month=None):
     return {"balances": balances(cx.emp), "mine": [_req(r, cx) for r in mine[:60]],
             "approvals": _with_clashes(cx, approvals_for(cx)), "types": types(cx.company), "holidays": hol,
             "month": first.isoformat(), "out": out_between(cx, first, nxt - dt.timedelta(days=1)),
-            "today": today.isoformat(), "is_admin": cx.is_admin, "is_manager": W.is_manager(cx)}
+            "today": today.isoformat(), "is_admin": cx.is_admin, "is_manager": W.is_manager(cx), "board": bool(cx.company["board_token"]),
+            "boss": W.name(cx.emp["manager"]) if cx.emp is not None and cx.emp["manager"] is not None else ""}
 
 
 @anvil.server.callable(require_user=True)
@@ -207,6 +211,7 @@ def count_days(start, end):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def request_time_off(type_id, start, end, note="", emp_id=None, part=""):
     """Ask for time off (HR may enter it for someone else with emp_id). part "am" / "pm" = half of a single day."""
     cx = W.ctx()
@@ -259,6 +264,7 @@ def C_days(n):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def decide_request(req_id, approve, note=""):
     cx = W.ctx()
     r = W.row_in(cx, app_tables.leave_requests, req_id)
@@ -274,6 +280,7 @@ def decide_request(req_id, approve, note=""):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def cancel_request(req_id):
     cx = W.ctx()
     r = W.row_in(cx, app_tables.leave_requests, req_id)
@@ -337,6 +344,7 @@ def calendar_link(action="get"):
         if C.rate_limited("calendar_link", 20, 3600):
             return C.fail("That's a lot of new links in one hour. Please try again later.")
         cx.me["feed_token"] = _secrets.token_urlsafe(24)
+        Access.log(cx.company, cx.me, "link", "Made a private address for the time off calendar")
     elif action == "off":
         cx.me["feed_token"] = None
     return C.ok(urls=_feed_urls(cx.me) if cx.me["feed_token"] else None)
@@ -357,6 +365,21 @@ def _fold(line):
     return "\r\n ".join(out + [cur])
 
 
+def calendar_reply(title, events):
+    """An iCalendar file of whole days: [(uid, first day, last day, text)]."""
+    stamp = C.now().strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HR Platform//Time off//EN", "CALSCALE:GREGORIAN",
+             "X-WR-CALNAME:" + _ics(title), "REFRESH-INTERVAL;VALUE=DURATION:PT4H", "X-PUBLISHED-TTL:PT4H"]
+    for uid, a, b, text in events:
+        lines.extend(["BEGIN:VEVENT", "UID:%s@hrplatform" % uid, "DTSTAMP:" + stamp,
+                      "DTSTART;VALUE=DATE:" + a.strftime("%Y%m%d"),
+                      "DTEND;VALUE=DATE:" + (b + dt.timedelta(days=1)).strftime("%Y%m%d"),
+                      "SUMMARY:" + _ics(text), "TRANSP:TRANSPARENT", "END:VEVENT"])
+    lines.append("END:VCALENDAR")
+    return anvil.server.HttpResponse(200, "\r\n".join(_fold(x) for x in lines) + "\r\n",
+                                     {"Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "private, max-age=900"})
+
+
 @anvil.server.http_endpoint(FEED_PATH, methods=["GET"], enable_cors=False)
 def calendar_feed(key="", who="", **kw):
     """The who's-out calendar for Google, Outlook or Apple: approved leave and holidays. Never the type of leave.
@@ -366,16 +389,7 @@ def calendar_feed(key="", who="", **kw):
         return anvil.server.HttpResponse(404, "This calendar link doesn't work any more.", {"Content-Type": "text/plain"})
     company, today = me["company"], C.now().date()
     first, last = today - dt.timedelta(days=60), today + dt.timedelta(days=400)
-    stamp = C.now().strftime("%Y%m%dT%H%M%SZ")
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HR Platform//Time off//EN", "CALSCALE:GREGORIAN",
-             "X-WR-CALNAME:" + _ics("%s: who's out" % company["name"]), "REFRESH-INTERVAL;VALUE=DURATION:PT4H",
-             "X-PUBLISHED-TTL:PT4H"]
-
-    def event(uid, a, b, title):
-        lines.extend(["BEGIN:VEVENT", "UID:%s@hrplatform" % uid, "DTSTAMP:" + stamp,
-                      "DTSTART;VALUE=DATE:" + a.strftime("%Y%m%d"),
-                      "DTEND;VALUE=DATE:" + (b + dt.timedelta(days=1)).strftime("%Y%m%d"),
-                      "SUMMARY:" + _ics(title), "TRANSP:TRANSPARENT", "END:VEVENT"])
+    events = []
 
     def uid(row):
         return "".join(ch if ch.isalnum() else "-" for ch in row.get_id()).strip("-")
@@ -387,13 +401,11 @@ def calendar_feed(key="", who="", **kw):
         if who == "team" and e["department"] != me["department"]:
             continue
         half = " (%s)" % PARTS[r["part"]] if r["part"] in PARTS else ""
-        event("off-" + uid(r), r["start"], r["end"], "%s is out%s" % (W.name(e), half))
+        events.append(("off-" + uid(r), r["start"], r["end"], "%s is out%s" % (W.name(e), half)))
     for h in app_tables.holidays.search(company=company):
         if h["date"] is not None and first <= h["date"] <= last:
-            event("day-" + uid(h), h["date"], h["date"], h["name"] or "Holiday")
-    lines.append("END:VCALENDAR")
-    return anvil.server.HttpResponse(200, "\r\n".join(_fold(x) for x in lines) + "\r\n",
-                                     {"Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "private, max-age=900"})
+            events.append(("day-" + uid(h), h["date"], h["date"], h["name"] or "Holiday"))
+    return calendar_reply("%s: who's out" % company["name"], events)
 
 
 # ------------------------------------------------------------------------------------------- settings (HR)

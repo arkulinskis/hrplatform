@@ -15,6 +15,8 @@ FREE = [
     "The company model and flat org chart, with picture export",
     "One re-org draft, with everything it would change",
     "Payroll export and the full export of your company",
+    "Access review, Québec leave rules, who's away screen, dates to watch, suggestion box",
+    "10 signature requests a month; signing and signed copies are never limited",
 ]
 PAID = [
     "Reports as the company was on any past date",
@@ -22,6 +24,8 @@ PAID = [
     "What changed between two dates: joined, left, moved, pay",
     "The org chart and company model on a past date",
     "As many saved reports as you need",
+    "Payroll files in your provider's own column layout, with a totals check",
+    "As many signature requests as you need",
     "One payment covers every HR admin in your company",
 ]
 PRICE = 149

@@ -278,6 +278,11 @@ def _survey(s, cx):
     return d
 
 
+def _question(d):
+    """What someone who still has to answer may know: the question, never the results or comments so far."""
+    return {k: d[k] for k in ("id", "question", "status", "created", "answered", "min")} if d else None
+
+
 def open_survey_for(cx):
     for s in app_tables.surveys.search(tables.order_by("created", ascending=False), company=cx.company, status="open"):
         if cx.emp is not None and app_tables.survey_done.get(survey=s, employee=cx.emp) is None:
@@ -297,6 +302,7 @@ def start_survey(question=""):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def answer_survey(survey_id, score, comment=""):
     cx = W.ctx()
     s = W.row_in(cx, app_tables.surveys, survey_id)
@@ -344,7 +350,7 @@ def performance_overview():
             "cycles": [_cycle(c, cx) for c in cycles] if cx.is_admin else
             [_cycle(c, cx) for c in cycles if c["status"] == "open"],
             "my_goals": goals_for(cx.emp), "team_goals": team_goals, "kudos": kudos_feed(cx.company),
-            "values": list(W.settings(cx.company)["values"]), "survey": open_survey_for(cx),
+            "values": list(W.settings(cx.company)["values"]), "survey": _question(open_survey_for(cx)) if not cx.is_admin else open_survey_for(cx),
             "surveys": [_survey(s, cx) for s in surveys[:8]] if cx.is_admin else [],
             "people": [{"id": p.get_id(), "name": W.name(p)} for p in peers],
             "is_admin": cx.is_admin, "is_manager": len(team) > 0, "me_id": cx.emp.get_id() if cx.emp else None,

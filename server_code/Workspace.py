@@ -73,10 +73,13 @@ def ctx(need_company=True):
         if need_company:
             raise anvil.server.PermissionDenied("Your account isn't linked to anyone in this company.")
         return Ctx(user, company, None, None)
+    from . import Access
     if has_left(me):  # their last day has passed: no more access (they may still start or join another workspace)
+        Access.seen(company, me, "refused")
         if need_company:
             raise anvil.server.PermissionDenied("Your access to this company ended on your last day.")
         return Ctx(user, None, None, None)
+    Access.seen(company, me)
     emp = me
     view = anvil.server.session.get("view_as")
     if view and me["role"] == "admin":
@@ -245,7 +248,9 @@ def card(e, cx=None):
     return {"id": e.get_id(), "name": name(e), "first": e["preferred_name"] or e["first_name"] or "",
             "initials": initials(e), "tone": tone(e), "title": e["title"] or "", "department": e["department"] or "",
             "location": e["location"] or "", "status": e["status"] or "active", "role": e["role"] or "employee",
-            "pronouns": e["pronouns"] or "", "start_date": C.iso(e["start_date"]), "end_date": C.iso(e["end_date"]),
+            "pronouns": e["pronouns"] or "", "start_date": C.iso(e["start_date"]),
+            # a planned last day is not for colleagues
+            "end_date": C.iso(e["end_date"]) if e["end_date"] is not None and cx is not None and can_team(cx, e) else None,
             "manager_id": m.get_id() if m is not None else None, "manager_name": name(m) if m is not None else "",
             "work_email": e["work_email"] or "", "employment_type": e["employment_type"] or "",
             "has_account": e["user"] is not None,
@@ -372,6 +377,7 @@ def create_company(name_text, country="Canada", currency="CAD", my_title="", sam
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def join_company(code):
     cx = ctx(need_company=False)
     code = C.text(code, 60)
@@ -416,6 +422,9 @@ def view_as(emp_id=None):
     if e is None:
         return C.fail("That person isn't in your company.")
     session["view_as"] = None if e == cx.me else e.get_id()
+    if e != cx.me:
+        from . import Access
+        Access.log(cx.company, cx.me, "preview", "Previewed the app as %s" % name(e))
     return C.ok(viewing_as=None if e == cx.me else name(e))
 
 
@@ -429,6 +438,7 @@ def get_company():
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_company(name_text, country, currency):
     cx = ctx()
     require_admin(cx)
@@ -441,6 +451,7 @@ def save_company(name_text, country, currency):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_list(kind, items):
     """Departments, locations, values (lists of names) or the onboarding/offboarding templates (lists of tasks)."""
     cx = ctx()
@@ -496,7 +507,9 @@ def remove_sample():
 
 EXPORT_TABLES = ["employees", "changes", "leave_types", "holidays", "leave_requests", "leave_adjustments", "jobs", "candidates", "checklists",
                  "tasks", "review_cycles", "reviews", "goals", "kudos", "surveys", "survey_answers", "policies", "acks",
-                 "announcements", "assets", "files", "org_drafts"]
+                 "announcements", "assets", "files", "org_drafts", "reminders", "sign_docs", "signatures", "leave_imports", "welcomes",
+                 "access_log", "access_reviews"]
+NEVER_EXPORT = ("company", "invite_code", "feed_token", "remind_token", "token", "media")   # secrets and file contents
 
 
 def _plain(v):
@@ -524,9 +537,12 @@ def export_company():
                 continue   # another HR admin's private draft
             d = {"id": r.get_id()}
             for k, v in dict(r).items():
-                if k in ("company", "invite_code", "feed_token", "media"):
+                if k in NEVER_EXPORT:
                     continue
                 d[k] = _plain(v)
             rows.append(d)
         out["tables"][t] = rows
+    from . import Access, Suggest
+    out["tables"]["suggestions"] = Suggest.for_export(cx.company)   # only what HR can already read, without its week
+    Access.log(cx.company, cx.me, "export", "The full company export (JSON)")
     return C.ok(json=json.dumps(out, indent=1, default=str), name=cx.company["slug"] + "-export.json")

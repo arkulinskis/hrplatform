@@ -3,6 +3,8 @@
 The emails in the App Secret `admin_emails` become admins the first time they sign in with a proven address
 (Google sign-in or a confirmed email): see AdminAccess.py. The address itself is never in the code.
 """
+import typing
+
 import anvil.server
 import anvil.users
 
@@ -26,6 +28,8 @@ def get_me():
     """The signed-in user (or None). Called when the app starts and after signing in."""
     user = anvil.users.get_user()
     if user is None:
+        if anvil.server.session.get("in_as"):
+            typing.cast(dict, anvil.server.session)["in_as"] = None   # signed out: the next sign-in is a new line in the access log
         return None
     changes: dict = {}
     if AdminAccess.may_promote(user) and not user["is_admin"]:

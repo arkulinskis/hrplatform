@@ -6,11 +6,13 @@ import io
 
 import anvil.server
 from anvil.tables import app_tables
+import anvil.tables as tables
 
 from . import common as C
 from . import Workspace as W
 from . import Perform
 from . import AsOf
+from . import Access
 
 
 def _month_ends(today, n=12):
@@ -100,6 +102,7 @@ def _csv(rows):
 def export_people_csv(include_pay=False):
     cx = W.ctx()
     W.require_admin(cx)
+    Access.log(cx.company, cx.me, "export", "The people list (CSV)" + (", with pay" if include_pay else ""))
     head = ["First name", "Last name", "Preferred name", "Work email", "Title", "Department", "Location", "Manager",
             "Employment type", "Status", "Start date", "End date"]
     if include_pay:
@@ -109,8 +112,8 @@ def export_people_csv(include_pay=False):
     head += [f["label"] for f in own]
     rows = [head]
     for e in sorted(app_tables.employees.search(company=cx.company), key=lambda e: W.name(e).lower()):
-        r = [e["first_name"], e["last_name"], e["preferred_name"], e["work_email"], e["title"], e["department"],
-             e["location"], W.name(e["manager"]) if e["manager"] is not None else "", e["employment_type"], e["status"],
+        r = [_safe(e["first_name"]), _safe(e["last_name"]), _safe(e["preferred_name"]), _safe(e["work_email"]), _safe(e["title"]), _safe(e["department"]),
+             _safe(e["location"]), W.name(e["manager"]) if e["manager"] is not None else "", e["employment_type"], e["status"],
              C.iso(e["start_date"]), C.iso(e["end_date"])]
         if include_pay:
             r += [e["pay_rate"], e["pay_period"], e["pay_currency"], C.iso(e["pay_effective"])]
@@ -129,32 +132,18 @@ def payroll_export(start, end):
         return C.fail("Choose the first and last day of the pay period.")
     if e_ < s:
         return C.fail("The period ends before it starts.")
-    from . import Leave
-    tl = AsOf.Timeline(cx.company)
-    day = min(e_, C.now().date()) if s <= C.now().date() else e_   # pay as it stood at the end of the period
-    hol = Leave.holiday_dates(cx.company)
+    from . import Payroll
+    Access.log(cx.company, cx.me, "export", "The payroll export (CSV), %s to %s" % (s, e_))
     rows = [["Employee", "Work email", "Department", "Status", "Start date", "End date", "Pay rate", "Pay period",
              "Currency", "Pay effective", "Paid days off", "Unpaid days off", "Changes in period"]]
-    for emp in sorted(tl.people, key=lambda x: W.name(x).lower()):
-        if emp["start_date"] is None or emp["start_date"] > e_ or (emp["end_date"] and emp["end_date"] < s):
-            continue
-        paid = unpaid = 0
-        for r in app_tables.leave_requests.search(employee=emp, status="approved"):
-            if r["start"] is None or r["end"] is None or r["end"] < s or r["start"] > e_:
-                continue
-            n = Leave.working_days(max(r["start"], s), min(r["end"], e_), hol) * (0.5 if r["part"] else 1)
-            if r["leave_type"] is not None and r["leave_type"]["paid"] is False:
-                unpaid += n
-            else:
-                paid += n
-        changes = [c for c in app_tables.changes.search(employee=emp)
-                   if c["kind"] in ("pay", "job", "status") and c["effective"] and s <= c["effective"] <= e_]
-        rows.append([W.name(emp), emp["work_email"], tl.value(emp, "department", day), emp["status"],
+    for x in Payroll.people(cx.company, s, e_):
+        emp, tl, day = x["emp"], x["tl"], x["day"]
+        rows.append([_safe(W.name(emp)), emp["work_email"], tl.value(emp, "department", day), emp["status"],
                      C.iso(emp["start_date"]), C.iso(emp["end_date"]), tl.value(emp, "pay_rate", day),
                      tl.value(emp, "pay_period", day), tl.value(emp, "pay_currency", day),
-                     C.iso(emp["pay_effective"]) if emp["pay_effective"] and emp["pay_effective"] <= day else "", paid, unpaid,
-                     "; ".join("%s: %s -> %s (%s)" % (c["field"], c["old"], c["new"], C.iso(c["effective"]))
-                               for c in changes)])
+                     C.iso(emp["pay_effective"]) if emp["pay_effective"] and emp["pay_effective"] <= day else "", x["paid"], x["unpaid"],
+                     _safe("; ".join("%s: %s -> %s (%s)" % (c["field"], c["old"], c["new"], C.iso(c["effective"]))
+                                     for c in x["changes"]))])
     return C.ok(csv=_csv(rows), name="%s-payroll-%s-to-%s.csv" % (cx.company["slug"], s.isoformat(), e_.isoformat()),
                 count=len(rows) - 1)
 
@@ -229,8 +218,8 @@ def report_options():
 
 
 @anvil.server.callable(require_user=True)
-def run_report(spec, day=None):
-    """The report as rows for the page and as CSV. A day before today needs the pack; today is free."""
+def run_report(spec, day=None, export=False):
+    """The report as rows for the page, and as CSV when export is asked for (that goes in the access log). A day before today needs the pack; today is free."""
     cx = W.ctx()
     W.require_admin(cx)
     W.settle(cx.company)
@@ -297,9 +286,11 @@ def run_report(spec, day=None):
                 "pay": " + ".join(AsOf.money(v, c) for c, v in sorted(g["pay"].items()))}
                for g in sorted(groups.values(), key=lambda g: (-g["n"], g["name"].lower()))]
     head = [labels[k] for k in keys]
+    if export:
+        Access.log(cx.company, cx.me, "export", "A report of %d people on %s (CSV): %s" % (len(rows), on.isoformat(), ", ".join(head)))
     table = [head] + [[_safe(c) for c in r["cells"]] for r in rows]
     return C.ok(head=head, keys=keys, rows=rows, groups=summary if spec["group"] else [], count=len(rows),
-                day=on.isoformat(), today=today.isoformat(), csv=_csv(table),
+                day=on.isoformat(), today=today.isoformat(), csv=_csv(table) if export else None,
                 name="%s-report-%s.csv" % (cx.company["slug"], on.isoformat()))
 
 
@@ -309,7 +300,7 @@ def _safe(v):
 
 
 @anvil.server.callable(require_user=True)
-def compare_days(a, b=None, include_pay=False):
+def compare_days(a, b=None, include_pay=False, export=False):
     """Joined, left, moved and pay changes between two days."""
     cx = W.ctx()
     W.require_admin(cx)
@@ -325,14 +316,17 @@ def compare_days(a, b=None, include_pay=False):
         return W.pack_locked("Comparing two dates")
     W.settle(cx.company)
     out = AsOf.compare(AsOf.Timeline(cx.company), d1, d2, bool(include_pay))
+    if export:
+        Access.log(cx.company, cx.me, "export", "Changes from %s to %s (CSV)%s" % (d1, d2, ", with pay" if include_pay else ""))
     rows = [["Change", "Name", "Date", "Detail"]]
     for key, label in (("joined", "Joined"), ("left", "Left"), ("moved", "Moved"), ("pay", "Pay")):
         rows += [[label, _safe(r["name"]), r["date"], _safe(r["text"])] for r in out[key]]
-    return C.ok(a=d1.isoformat(), b=d2.isoformat(), csv=_csv(rows),
+    return C.ok(a=d1.isoformat(), b=d2.isoformat(), csv=_csv(rows) if export else None,
                 name="%s-changes-%s-to-%s.csv" % (cx.company["slug"], d1.isoformat(), d2.isoformat()), **out)
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_report(name, spec):
     """Keep a report by name (same name = replace). One is free; more need the pack."""
     cx = W.ctx()
@@ -352,6 +346,7 @@ def save_report(name, spec):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def delete_report(name):
     cx = W.ctx()
     W.require_admin(cx)

@@ -47,7 +47,7 @@ def get_person(emp_id):
     e = W.emp_in(cx, emp_id)
     if e is None or (e["status"] == "terminated" and not cx.is_admin):
         return C.fail("That person isn't in your company (or has left).")
-    from . import Later, Leave, Onboard, Perform
+    from . import Later, Leave, Onboard, Perform, Reminders, Signing
     Later.run_due(e)
     d = W.full(e, cx)
     m = e["manager"]
@@ -59,12 +59,15 @@ def get_person(emp_id):
         rows = list(app_tables.changes.search(tables.order_by("when", ascending=False), employee=e)[:120])
         if not cx.is_admin:   # nothing about fields only HR (or only managers) may see
             seen = {f["label"] for f in d["custom"]}
-            rows = [r for r in rows if r["kind"] != "custom" or r["field"] in seen]
+            rows = [r for r in rows if r["kind"] != "notes" and (r["kind"] != "custom" or r["field"] in seen)]
         d["history"] = [W.change_dict(r) for r in rows[:80]]
         d["files"] = [_file(f) for f in app_tables.files.search(tables.order_by("created", ascending=False), employee=e)]
         d["assets"] = [_asset(a) for a in app_tables.assets.search(employee=e)]
     else:
         d["history"], d["files"], d["assets"] = [], [], []
+    d["signed"] = Signing.signed_for(cx, e)
+    d["dates"] = [x for x in (Reminders._dict(r) for r in app_tables.reminders.search(tables.order_by("due"), employee=e, done_on=None)
+                              if r["due"] is not None)] if Reminders.can_see(cx, e) else []
     d["balances"] = Leave.balances(e) if d["can_team"] else []
     d["checklists"] = Onboard.summaries_for(cx, e) if d["can_team"] else []
     s = W.settings(cx.company)
@@ -148,6 +151,7 @@ def _shown(field, v):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def update_person(emp_id, section, data, effective=None):
     """section: personal (the person or HR), job / pay / notes (HR). Job and pay changes dated after
     today wait for their day (Later)."""
@@ -488,6 +492,9 @@ def get_file(file_id):
     f = W.row_in(cx, app_tables.files, file_id)
     if f is None or not W.can_private(cx, f["employee"]):
         return None
+    if f["employee"] != cx.me:
+        from . import Access
+        Access.log(cx.company, cx.me, "file", "Opened a file of %s" % W.name(f["employee"]))
     return f["media"]
 
 

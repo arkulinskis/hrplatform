@@ -92,6 +92,7 @@ def _apply(e, today):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def cancel_planned(emp_id, item_id):
     """HR takes a waiting change back before its day."""
     cx = W.ctx()

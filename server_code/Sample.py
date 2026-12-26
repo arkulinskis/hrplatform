@@ -337,10 +337,35 @@ def seed(company, me=None):
     app_tables.assets.add_rows(assets)
     from . import Plan
     Plan.sample(company, me, emp)
+    _round2(company, me, emp, today, now)
     return len(emp)
 
 
-SAMPLE_TABLES = ["org_drafts", "survey_done", "survey_answers", "surveys", "acks", "policies", "announcements", "kudos", "reviews",
+def _round2(company, me, emp, today, now):
+    """Dates to watch, a document to sign, a first week page and one thread in the suggestion box (it says it is a sample)."""
+    import hashlib
+    import anvil
+    nxt = emp["new"]["start_date"] + dt.timedelta(days=90)
+    dates: list = [
+        ("new", "probation", "", nxt, 30), ("fe2", "probation", "", today + dt.timedelta(days=12), 30),
+        ("be2", "permit", "", today + dt.timedelta(days=74), 90), ("off", "certificate", "First aid", today - dt.timedelta(days=3), 30)]
+    for k, kind, label, due, warn in dates:
+        app_tables.reminders.add_row(company=company, employee=emp[k], kind=kind, label=label, due=due, warn=warn, by_name="People team", created=now, is_demo=True)
+    data = ("\ufeffSAMPLE DOCUMENT\n\nHome office agreement\n\n1. The company lends you a screen, a chair and a laptop.\n"
+            "2. You keep them in good shape and return them when you leave.\n3. You tell IT the same day if something is lost.\n").encode("utf-8")
+    doc = app_tables.sign_docs.add_row(company=company, title="Home office agreement (sample)", file_name="home-office-agreement.txt", size=len(data),
+                                       media=anvil.BlobMedia("text/plain; charset=utf-8", data, name="home-office-agreement.txt"), sha=hashlib.sha256(data).hexdigest(),
+                                       message="A sample, so you can try signing.", due=today + dt.timedelta(days=9), by_name="People team", created=now,
+                                       closed=False, is_demo=True)
+    app_tables.signatures.add_rows([dict(company=company, doc=doc, employee=emp[k], status="waiting", asked=now, is_demo=True)
+                                    for k in ("me", "be1", "fe1", "des") if k in emp])
+    if me is not None:
+        monday = (today - dt.timedelta(days=today.weekday())).isoformat()
+        app_tables.suggestions.add_row(company=company, public_id="sample%06d" % (now.microsecond), key_hash="sample", status="open", is_demo=True, messages=[
+            {"from": "writer", "on": monday, "text": "A sample message: could meetings start five minutes past the hour, so there is time to walk between rooms?"}])
+
+
+SAMPLE_TABLES = ["suggestions", "signatures", "sign_docs", "reminders", "welcomes", "org_drafts", "survey_done", "survey_answers", "surveys", "acks", "policies", "announcements", "kudos", "reviews",
                  "review_cycles", "goals", "tasks", "checklists", "candidates", "jobs", "leave_adjustments", "leave_requests",
                  "assets",
                  "files", "changes"]
@@ -363,12 +388,12 @@ def remove(company):
         if is_demo_link(j["hiring_manager"]):
             j["hiring_manager"] = None
     order = list(reversed(SAMPLE_TABLES))  # parents first, so children can see them in `gone`
-    parents = {"surveys": [], "policies": [], "review_cycles": [], "checklists": [], "jobs": []}
+    parents = {"surveys": [], "policies": [], "review_cycles": [], "checklists": [], "jobs": [], "sign_docs": []}
     for t in order:
         for r in getattr(app_tables, t).search(company=company, is_demo=True):
             if t in parents:
                 gone.add(r.get_id())
-    links = ["employee", "giver", "receiver", "reviewer", "author", "policy", "survey", "cycle", "checklist", "job"]
+    links = ["employee", "giver", "receiver", "reviewer", "author", "policy", "survey", "cycle", "checklist", "job", "doc"]
     for t in SAMPLE_TABLES:
         table = getattr(app_tables, t)
         cols = set(c["name"] for c in table.list_columns())

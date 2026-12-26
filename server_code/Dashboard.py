@@ -84,6 +84,28 @@ def get_home():
         needs.append({"kind": "task", "icon": "check", "title": t["title"],
                       "sub": "%s · %s · due %s" % (t["person"], t["role_label"], _d(dt.date.fromisoformat(t["due"])) if t["due"] else "soon"),
                       "href": "#checklist/" + (t["checklist_id"] or ""), "id": t["id"], "overdue": t["overdue"]})
+    from . import Access, FirstWeek, Reminders, Signing, Suggest
+    for s in Signing.waiting_for(cx):
+        needs.append({"kind": "sign", "icon": "edit", "title": "Sign: " + s["title"], "sub": " · ".join(x for x in (
+            "From " + s["from"], "sign by %s" % _d(dt.date.fromisoformat(s["due"])) if s["due"] else "",
+            "HR reminded you on %s" % _d(dt.date.fromisoformat(s["reminded"][:10])) if s["reminded"] else "") if x),
+            "href": "#sign/" + s["id"], "id": s["id"], "overdue": s["late"] or bool(s["reminded"])})
+    for r in Reminders.due_for(cx)[:6]:
+        needs.append({"kind": "date", "icon": "clock", "title": "%s: %s" % (r["person"], r["label"]), "sub": "%s · %s" % (
+            r["kind_label"], "%s, %d days ago" % (_d(dt.date.fromisoformat(r["due"])), -r["in"]) if r["in"] < 0 else "today" if r["in"] == 0 else
+            "%s, in %d days" % (_d(dt.date.fromisoformat(r["due"])), r["in"])), "href": "#dates", "id": r["id"], "overdue": r["in"] < 0})
+    for e in FirstWeek.due_for(cx)[:3]:
+        needs.append({"kind": "task", "icon": "plane", "title": "Prepare %s's first week page" % W.name(e), "sub": "Starts %s" % _d(e["start_date"]),
+                      "href": "#firstweek/" + e.get_id(), "id": "fw" + e.get_id()})
+    if FirstWeek.mine(cx) is not None:
+        needs.append({"kind": "task", "icon": "plane", "title": "Your first week", "sub": "The plan, who you meet and what to read",
+                      "href": "#firstweek", "id": "myweek"})
+    n = Suggest.waiting(cx)
+    if n:
+        needs.append({"kind": "survey", "icon": "chat", "title": "%d new in the suggestion box" % n, "sub": "Written without a name", "href": "#suggest", "id": "box"})
+    if cx.is_admin and not cx.viewing_as and Access.review_due(cx.company) <= today:
+        needs.append({"kind": "policy", "icon": "shield", "title": "Yearly review: who can see what", "sub": "About 10 minutes, then signed off",
+                      "href": "#access", "id": "access"})
     for p in Docs.to_acknowledge(cx):
         needs.append({"kind": "policy", "icon": "book", "title": "Read and acknowledge: " + p["title"],
                       "sub": "About %d minute%s" % (max(1, p["words"] // 200), "" if p["words"] < 400 else "s"),

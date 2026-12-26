@@ -10,6 +10,7 @@ import secrets as _secrets
 
 import anvil.server
 from anvil.tables import app_tables
+import anvil.tables as tables
 
 from . import common as C
 from . import Workspace as W
@@ -148,6 +149,7 @@ def list_fields():
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_field(field_id, data):
     """Add a field (field_id None) or change its name, choices or who sees it. The type stays once people have values."""
     cx = W.ctx()
@@ -193,6 +195,7 @@ def save_field(field_id, data):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def delete_field(field_id):
     """Remove a field and everything stored in it, its history included."""
     cx = W.ctx()
@@ -213,6 +216,7 @@ def delete_field(field_id):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_custom(emp_id, data, effective=None):
     """HR fills in a person's own fields."""
     cx = W.ctx()

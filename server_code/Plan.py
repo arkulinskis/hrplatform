@@ -313,6 +313,7 @@ def _open(cx, plan_id):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def plan_move(plan_id, emp_id, change):
     """Move someone in the draft: change = any of manager (id, "" = nobody), title, department."""
     cx = _cx()
@@ -346,6 +347,7 @@ def plan_move(plan_id, emp_id, change):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def plan_undo(plan_id, item_id):
     """Take one person's move, or one new position, out of the draft."""
     cx = _cx()
@@ -364,6 +366,7 @@ def plan_undo(plan_id, item_id):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def plan_role(plan_id, data):
     """Add a position you want to hire for. It becomes a draft job in Hiring when the plan is carried out."""
     cx = _cx()
@@ -391,6 +394,7 @@ def plan_role(plan_id, data):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def plan_details(plan_id, name=None, shared=None):
     cx = _cx()
     p = _plan(cx, plan_id)
