@@ -20,6 +20,7 @@
 .r2-form .r2-ask { margin: 0; }
 .r2-narrow { max-width: 760px; display: grid; gap: 16px; }
 .r2-narrow > :is(.anvil-role-btn, .anvil-button) { justify-self: start; }
+.anvil-file-loader.anvil-role-btn > label { border: 0; margin: 0; padding: 0; }
 .r2-page .hi-back { margin-bottom: 4px; }
 .r2-page p.fine-print { color: var(--c-muted); font-size: .875rem; line-height: 1.5; max-width: 70ch; }
 .r2-form .pl-add { margin: 0; }

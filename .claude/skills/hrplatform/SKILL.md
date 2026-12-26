@@ -220,6 +220,8 @@ Components/OrgChart, Chart, MonthCalendar (draw on `show` and when `data` change
 - New page group CSS goes in its own `theme/assets/hr-<area>.css` (linked in head_html; run `python tools/assets.py`).
 - UI tests: `tools/ui/flow.js` (core) splices every `tools/ui/flow_<area>.js` at `/*AREAS*/`; `tools/ui/hrseed.js`
   defines `window.hrSeed()` (sign up + company with sample data + ids for id pages), used by phone/a11y/design/shots.
+- After `tools/ui/seed.js`, through drive.mjs: `tools/ui/round2.js` (import, ask, payroll, first week, away screen) and
+  `tools/ui/race.js` (three windows saving at once; needs CHROME_ARGS=--disable-popup-blocking).
 
 **Gotchas.**
 - Sign-up lands on #setup (no company yet), not #home: tests and redirects must allow it.

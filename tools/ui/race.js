@@ -1,5 +1,5 @@
-/* race.js: several people saving at the same moment, on the real App Server (run after seed.js, through tools/live/drive.mjs).
-   Three copies of the app in one page press the same kind of button in the same instant. Resolves to {ok, log}. */
+/* race.js: several people saving at the same moment, on the real App Server (run after seed.js, through tools/live/drive.mjs with CHROME_ARGS=--disable-popup-blocking).
+   Three windows of the app (it refuses to be framed) press the same kind of button in the same instant. Resolves to {ok, log}. */
 (async function () {
   const log = [], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let bad = 0;
@@ -9,14 +9,14 @@
     while (Date.now() < end) { try { const v = fn(); if (v) return v; } catch (e) {} await sleep(150); }
     throw new Error('timed out waiting for: ' + what);
   }
-  const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto'; document.body.appendChild(box);
+  let open3 = [];
   async function open(n, hash, ready) {
-    box.textContent = '';
-    const fs = [];
-    for (let i = 0; i < n; i++) { const f = document.createElement('iframe'); f.style.cssText = 'width:1200px;height:800px;border:0'; f.src = location.origin + '/' + hash; box.appendChild(f); fs.push(f); }
-    for (const f of fs) await until(() => f.contentWindow.UI_READY && f.contentWindow.location.hash === hash && ready(f.contentDocument), hash);
+    open3.forEach((w) => w.close());
+    open3 = Array.from({ length: n }, (_, i) => window.open(location.origin + '/' + hash, 'race' + i + Date.now(), 'width=1200,height=800'));
+    if (open3.some((w) => !w)) throw new Error('the browser blocked the windows');
+    for (const w of open3) await until(() => w.UI_READY && w.location.hash === hash && ready(w.document), hash);
     await sleep(600);
-    return fs.map((f) => f.contentDocument);
+    return open3.map((w) => w.document);
   }
   const btn = (d, re) => [...d.querySelectorAll('button')].find((b) => b.offsetParent && re.test(b.textContent.trim()));
   function type(d, input, v) {
@@ -61,6 +61,6 @@
     const sins = [...d.querySelectorAll('.r2-row')].filter((x) => /Sign-in/.test(x.textContent)).length;
     say(sins >= 1 && sins <= 2, sins + ' sign-in line(s) in the access log for one browser');
   } catch (e) { say(false, String(e && e.message || e)); }
-  box.remove();
+  open3.forEach((w) => w.close());
   return JSON.stringify({ ok: !bad, log }, null, 1);
 })();
