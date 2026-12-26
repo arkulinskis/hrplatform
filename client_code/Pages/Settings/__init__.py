@@ -82,7 +82,7 @@ class Settings(SettingsTemplate):
         if button is not None:
             button.enabled = False
         try:
-            r = state.call("save_list", kind, items)
+            r = state.call("save_list", kind, items, self._lists[kind])
         finally:
             if button is not None:
                 button.enabled = True

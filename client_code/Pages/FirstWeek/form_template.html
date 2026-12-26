@@ -18,7 +18,7 @@
       <details class="pl-add"><summary>People they'll meet</summary><anvil-component type="RepeatingPanel" name="people_panel" prop:item_template="HR_Platform.Items.TickRow" prop:role='["r2-ticks"]'></anvil-component></details>
       <details class="pl-add"><summary>Policies to read</summary><anvil-component type="RepeatingPanel" name="docs_panel" prop:item_template="HR_Platform.Items.TickRow" prop:role='["r2-ticks"]'></anvil-component><p class="hr-empty-line" anvil:name="no_docs">There are no policies yet.</p></details>
       <label class="ui-field"><span>The private link ends after</span><anvil-component type="TextBox" name="until_box"></anvil-component></label>
-      <anvil-component type="Button" name="save_button" prop:text="Save and refresh the preview" prop:role='["btn", "btn-primary"]'></anvil-component>
+      <div class="ui-row"><anvil-component type="Button" name="save_button" prop:text="Save and refresh the preview" prop:role='["btn", "btn-primary"]'></anvil-component></div>
     </section>
     <section>
       <div class="r2-linkbox" anvil:name="link_part">

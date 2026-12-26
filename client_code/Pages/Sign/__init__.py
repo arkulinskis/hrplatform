@@ -24,6 +24,7 @@ class Sign(SignTemplate):
             state.set_control_attr(self.due_box, "type", "date")
             self.done_panel.add_event_handler("x-act", self._copy)
             self.docs_panel.add_event_handler("x-act", self._see)
+            self.todo_panel.add_event_handler("x-act", self._read)
             self._list()
         elif mode == "one":
             self._one()
@@ -40,7 +41,7 @@ class Sign(SignTemplate):
         todo, done = [x for x in d["mine"] if x["status"] == "waiting"], [x for x in d["mine"] if x["status"] != "waiting"]
         self.todo_part.visible, self.done_part.visible, self.nothing.visible = bool(todo), bool(done), not d["mine"]
         self.todo_panel.items = [{"title": x["title"], "sub": "From %s%s" % (x["from"], ", sign by %s" % state.fmt_date(x["due"]) if x["due"] else ""), "href": router.href("sign", x["id"]),
-                                  "badge": "Late" if x["late"] else "Reminder" if x["reminded"] else "", "tone": "bad" if x["late"] else "warn"} for x in todo]
+                                  "badge": "Late" if x["late"] else "Reminder" if x["reminded"] else "", "tone": "bad" if x["late"] else "warn", "id": x["id"], "acts": [("open", "Read and sign")]} for x in todo]
         self.done_panel.items = [{"id": x["id"], "title": x["title"], "sub": "Signed on %s" % state.fmt_date(x["signed"]) if x["signed"] else "You said no: " + x["reason"],
                                   "href": router.href("sign", x["id"]), "acts": [("copy", "Signed copy")] if x["signed"] else []} for x in done]
         self.hr_part.visible, self.form_part.visible = d["is_admin"], False
@@ -51,6 +52,9 @@ class Sign(SignTemplate):
             "sent %s by %s" % (state.fmt_date(x["created"]), x["by"])) if t), "badge": "Stopped" if x["closed"] else "All signed" if x["signed"] == x["total"] else "%d waiting" % x["waiting"],
             "tone": "good" if x["signed"] == x["total"] else "" if x["closed"] else "warn", "acts": [("see", "See who")]} for x in d["docs"]]
         self.no_docs.visible = not d["docs"]
+
+    def _read(self, item, **event_args):
+        router.go("sign", item["id"])
 
     def _see(self, item, **event_args):
         router.go("sign", "doc", item["id"])

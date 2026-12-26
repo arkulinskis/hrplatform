@@ -52,8 +52,8 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [x] P1 Tasks owned by HR, IT, the manager or the new hire, with due dates counted from the start date
 - [x] P1 "Your tasks" list and the tasks in the home inbox
 - [~] P1 Pre-boarding: the new hire can fill in their own details once invited (no separate pre-boarding portal yet)
-- [ ] P2 Welcome page (team, first-day plan, buddy)
-- [ ] P2 Document packet to sign during onboarding
+- [x] P2 First week page (plan, people to meet, reading), by private link before day one
+- [~] P2 Documents to sign during onboarding (one at a time, no packet)
 - [ ] P3 30/60/90-day check-in surveys
 
 ## Offboarding
@@ -78,6 +78,11 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [x] P2 Half days
 - [ ] P3 Time off in hours
 - [x] P2 Manual balance adjustments with an audit trail
+- [x] P2 Import balances or dates off from a spreadsheet, with a check screen and undo
+- [x] P2 Québec vacation minimum and statutory holidays beside the company's own (off by default)
+- [x] P2 Request from a chat link, approve from a chat link
+- [ ] P2 Slack or Teams app (needs the owner's own registration)
+- [x] P2 Who's away screen for a wall, first names only
 - [x] P2 Calendar feed (iCal), everyone or your team, never the leave type
 - [ ] P2 Blackout dates and minimum staffing warnings
 - [ ] P3 Long leave with return-to-work tasks, time off in lieu
@@ -91,6 +96,7 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 ## Pay and compensation
 - [x] P1 Pay record: rate, period (year, month, hour), currency, effective date; visible to the person, managers above them, HR
 - [x] P1 Payroll export (CSV) for any period: pay, changes in the period, paid and unpaid days off
+- [x] P2 Payroll file in the provider's own column layout, with a totals check (pack)
 - [ ] P2 Payroll provider integrations (Gusto, ADP, Xero, QuickBooks)
 - [ ] P2 Payslips uploaded for employees to view (files work today, no payslip section)
 - [ ] P2 Salary bands, bonuses and one-off payments
@@ -121,6 +127,7 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 ## Surveys and engagement
 - [x] P2 eNPS pulse with optional comments, stored without names, shown after 3 answers
 - [x] P2 eNPS trend in Reports
+- [x] P2 Anonymous suggestion box with a private thread
 - [ ] P2 Custom pulse questions with other scales
 - [ ] P3 Results by team (with anonymity thresholds), action plans
 
@@ -133,10 +140,12 @@ Deel, Lattice, Workable and others, and common complaints from G2/Capterra revie
 - [x] P1 Company policies library
 - [x] P2 Policy acknowledgements with who and when; editing a policy asks everyone again
 - [ ] P2 Document templates with merge fields (offer, contract, letters)
-- [ ] P2 E-signature with an audit certificate
-- [ ] P3 Document expiry (visa, licence), employment verification letters
+- [x] P2 Simple electronic signature with a record (who, when, file fingerprint) and signed copies
+- [x] P3 Dates to watch: probation, permits, certificates, trainings (home and calendar)
+- [ ] P3 Employment verification letters
 
 ## Compliance and privacy
+- [x] P2 Security and access review: live who-can-see-what, log of sign-ins and exports, yearly sign-off
 - [x] P1 Change history of every record (who, what, effective date) and a company audit log
 - [x] P1 Full company export (JSON) for portability
 - [~] P1 Delete people's records (offboarding keeps them; true erasure on request is manual today)

@@ -6,9 +6,9 @@
 <div class="r2-two">
   <section>
     <h2 class="r2-h">1. Your file</h2>
-    <div class="ui-row"><anvil-component type="FileLoader" name="file_box" prop:text="Choose a file (.xlsx or .csv)" prop:role='["btn", "ic-upload"]'></anvil-component></div>
+    <div class="ui-row"><anvil-component type="FileLoader" name="file_box" prop:text="Choose a file (.xlsx or .csv)" prop:role='["btn", "r2-file"]'></anvil-component></div>
     <label class="ui-field"><span>Or paste the rows, with the header row</span><anvil-component type="TextArea" name="text_box" prop:placeholder="Name	Days a year	Carried over	Taken	Left" prop:height="150"></anvil-component></label>
-    <anvil-component type="Button" name="check_button" prop:text="Check it" prop:role='["btn", "btn-primary"]'></anvil-component>
+    <div class="ui-row"><anvil-component type="Button" name="check_button" prop:text="Check it" prop:role='["btn", "btn-primary"]'></anvil-component></div>
   </section>
   <section class="r2-aside">
     <h2 class="r2-h">What it reads</h2>
@@ -34,7 +34,7 @@
   <section class="r2-sec">
     <h2>3. Bring it in</h2>
     <p class="hr-lede">Balances are added as corrections with their reason, so everyone can see where a number comes from. Dates are added as approved time off. Rows that still need you are left out.</p>
-    <anvil-component type="Button" name="apply_button" prop:text="Import" prop:role='["btn", "btn-primary"]'></anvil-component>
+    <div class="ui-row"><anvil-component type="Button" name="apply_button" prop:text="Import" prop:role='["btn", "btn-primary"]'></anvil-component></div>
   </section>
 </div>
 <section class="r2-sec"><h2>Earlier imports</h2><anvil-component type="RepeatingPanel" name="past_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component><p class="hr-empty-line" anvil:name="no_past">None yet.</p></section>

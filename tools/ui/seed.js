@@ -33,7 +33,7 @@ window.hrSeed = async function (name) {
   type($('.hr-setup input'), 'Northwind Bakery Co-op');
   $$('.hr-setup button').find((b) => /Create my workspace/.test(b.textContent)).click();
   await until(() => location.hash === '#home' && window.UI_READY && $('.hr-hello'), 'home with sample data', 90000);
-  const S = {};
+  const S = { me: first('.ui-menu a[href^="#person/"]') };
   await go('#people', () => $$('.hr-pcard').length > 5);
   S.person = $$('.hr-pcard').map((a) => a.getAttribute('href')).find((h) => h && !/#person\/?$/.test(h));
   try { await go('#hiring', () => $('a[href^="#job/"]')); S.job = first('a[href^="#job/"]'); } catch (e) {}
@@ -41,9 +41,20 @@ window.hrSeed = async function (name) {
   try { await go('#performance', () => $('a[href^="#review/"]')); S.review = first('a[href^="#review/"]'); S.cycle = first('a[href^="#cycle/"]'); } catch (e) {}
   try { await go('#docs', () => $('a[href^="#policy/"]')); S.policy = first('a[href^="#policy/"]'); } catch (e) {}
   try { await go('#plans', () => $('a[href^="#plan/"]')); S.plan = first('a[href^="#plan/"]'); } catch (e) {}
+  // round 2: a document to sign, a first week page with its private address, the wall screen
+  const press = (t) => $$('button').find((b) => b.offsetParent && b.textContent.trim() === t).click();
+  try { await go('#sign', () => $('a[href^="#sign/"]')); S.sign = first('a[href^="#sign/"]'); } catch (e) {}
+  try { await go('#people'); const jo = $$('.hr-pcard').find((a) => /Jonah/.test(a.textContent)).getAttribute('href').split('/')[1]; S.firstweek = '#firstweek/' + jo;
+    await go(S.firstweek, () => $('.r2-preview .r2-week')); press('Save and refresh the preview'); await sleep(1500);
+    press('Make the link'); await until(() => /#welcome/.test($('.r2-linkbox').textContent), 'first week link');
+    S.welcome = $('.r2-linkbox').textContent.match(/#welcome\/[\w-]+/)[0]; } catch (e) { S.oops = String(e); }
+  try { await go('#timeoff/calendar', () => $('#to-board-h')); press("Make the screen's address");
+    await until(() => $$('.to-feed-on input').some((i) => /#away/.test(i.value)), 'wall screen address');
+    S.away = $$('.to-feed-on input').map((i) => i.value).find((v) => /#away/.test(v)).replace(/^[^#]*/, ''); } catch (e) { S.oops = String(e); }
   S.member = ['#home', '#people', S.person, '#org', '#plans', S.plan, '#timeoff', '#timeoff/calendar', '#timeoff/approvals', '#hiring',
     S.job, '#onboarding', S.checklist, '#performance', '#performance/goals', '#performance/kudos', '#performance/pulse',
-    S.review, S.cycle, '#docs', S.policy, '#reports', '#settings', '#settings/fields', '#settings/timeoff', '#more', '#profile'].filter(Boolean);
+    S.review, S.cycle, '#docs', S.policy, '#reports', '#settings', '#settings/fields', '#settings/timeoff', '#more', '#profile',
+    '#access', '#access/log', '#access/review', '#leaveimport', '#rules', '#ask', '#sign', S.sign, '#dates', '#payroll', S.firstweek, S.welcome, S.away, '#suggest'].filter(Boolean);
   window.SEED = S;
   await go('#home', () => $('.hr-hello'));
   return S;

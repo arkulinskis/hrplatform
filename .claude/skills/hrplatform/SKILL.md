@@ -178,6 +178,14 @@ Sign-up keeps the tick box (`legal.consent_field()` in Pages/Auth). Feedback = P
 
 ## HR Platform specifics
 
+**Round 2 modules (2026-12-26).** `Access.py` log + live matrix + review: a new kind of private data needs a line in `Access.rules()`, a new
+export must call `Access.log(company, cx.me, "export", ...)`; no function may change or delete a log line. `LeaveImport.py` (check and apply share
+`_work`), `Dates.py` (reads typed dates), `Quebec.py` (rules with source + date read), `Ask.py`, `Away.py`, `Signing.py` (a request's file never
+changes), `Reminders.py`, `Payroll.py` (`people()` also feeds Reports.payroll_export), `FirstWeek.py`, `Suggest.py` (never store or log anything about
+the caller: read its docstring first). Generic list row: `Items/InfoRow`. Styles: `theme/assets/hr-r2.css` (`r2-`, `aw-`).
+`tools/testing/test_round2.py` calls EVERY server function as visitor, stranger, leaver, another company's HR, colleague, manager and the person, and
+fails when private marks come back: keep it passing. Helpers that catch database errors must let `TransactionConflict` through (`common.row_by_id`).
+
 **Permission model (server, one place: `server_code/Workspace.py`).** Every callable starts `cx = W.ctx()` (user,
 company, real employee `cx.me`, effective employee `cx.emp` = view-as target, `cx.is_admin`). Rules:
 `can_private` (person or HR: personal details, files, equipment, history), `can_pay`/`can_team` (person, managers above

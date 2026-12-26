@@ -452,8 +452,9 @@ def save_company(name_text, country, currency):
 
 @anvil.server.callable(require_user=True)
 @tables.in_transaction
-def save_list(kind, items):
-    """Departments, locations, values (lists of names) or the onboarding/offboarding templates (lists of tasks)."""
+def save_list(kind, items, base=None):
+    """Departments, locations, values (lists of names) or the onboarding/offboarding templates (lists of tasks).
+    base: the list of names as the page had it. Only what changed since is applied, so two HR admins adding at once both keep theirs."""
     cx = ctx()
     require_admin(cx)
     if kind not in ("departments", "locations", "values", "onboarding", "offboarding") or not isinstance(items, list):
@@ -474,6 +475,9 @@ def save_list(kind, items):
         value: list = clean
     else:
         value = []
+        if isinstance(base, list):
+            now = dict(cx.company["settings"] or {}).get(kind) or base
+            items = [x for x in now if x in items or x not in base] + [x for x in items if x not in base and x not in now]
         for x in items[:60]:
             v = C.text(x, 60)
             if v and v not in value:

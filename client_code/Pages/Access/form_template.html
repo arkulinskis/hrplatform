@@ -19,7 +19,7 @@
   <div class="r2-ask"><label class="ui-field"><span>Show</span><anvil-component type="DropDown" name="kind_box"></anvil-component></label> <anvil-component type="Button" name="csv_button" prop:text="Download the log" prop:role='["btn", "ic-download"]'></anvil-component></div>
   <anvil-component type="RepeatingPanel" name="log_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component>
   <p class="hr-empty-line" anvil:name="no_log">Nothing of this kind yet.</p>
-  <anvil-component type="Button" name="more_button" prop:text="Show older lines" prop:role='["btn"]'></anvil-component>
+  <div class="ui-row"><anvil-component type="Button" name="more_button" prop:text="Show older lines" prop:role='["btn"]'></anvil-component></div>
 </div>
 <div anvil:name="review_part">
   <anvil-component type="Label" name="due_line" prop:role='["r2-lead"]'></anvil-component>
@@ -30,7 +30,7 @@
     <anvil-component type="RepeatingPanel" name="roles_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component><p class="hr-empty-line" anvil:name="no_roles">Nobody's access was changed.</p><anvil-component type="CheckBox" name="t_roles" prop:text="The access changes of the past year were intended"></anvil-component></section>
   <section class="r2-sec" anvil:name="sign_part"><h2>Sign it off</h2>
     <label class="ui-field"><span>Note <em>(optional)</em></span><anvil-component type="TextArea" name="note_box" prop:placeholder="What you changed, or what to look at next year" prop:height="90"></anvil-component></label>
-    <anvil-component type="Button" name="sign_button" prop:text="Sign the review in my name" prop:role='["btn", "btn-primary"]'></anvil-component>
+    <div class="ui-row"><anvil-component type="Button" name="sign_button" prop:text="Sign the review in my name" prop:role='["btn", "btn-primary"]'></anvil-component></div>
     <p class="fine-print">Your name, the day and the numbers above are kept. A signed review can't be changed.</p></section>
   <section class="r2-sec"><h2>Signed reviews</h2><anvil-component type="RepeatingPanel" name="past_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component><p class="hr-empty-line" anvil:name="no_past">None yet.</p></section>
 </div>

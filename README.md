@@ -64,8 +64,26 @@ company was on a past date; "What changed" lists joined, left, moved and pay bet
 you turn and step through by team, with a list beside it, a flat chart and a picture export. Time off knows half days, part
 years, carried days and corrections with a reason, shows team clashes on approvals, and has a private calendar address.
 
+**Security and access review (HR).** `#access`: who can see what about a person, worked out by asking the app's own rules
+(`server_code/Access.py`, no written table); a log of sign-ins, refused leavers, exports, opened files, previews and private
+addresses that nobody in the company can change, kept 400 days; a yearly review that is ticked and signed off.
+**Bring in a vacation spreadsheet (HR).** `#leaveimport`: .xlsx, .csv or pasted rows, balances or dates off, English or French
+headings; every row is shown first, unsure names are matched by hand, half days and day-first dates work, a whole import can be taken back.
+**Québec leave rules (HR, off by default).** `#rules`: vacation by length of service and the statutory holidays, each with its CNESST
+page and the day it was read. It compares; corrections and holidays are only added by a button. Not legal advice.
+**From a chat.** `#ask/vacation 5 to 7 jan` opens the request form filled in; the reply is an `#approve/<id>` link that needs the
+approver's own sign-in. It is a link, not a Slack or Teams app.
+**Who's away screen.** `#away/<key>` for a wall screen and `/away?key=` as a calendar: first names and "away", address replaceable.
+**Documents to sign.** `#sign`: a file or a policy as it reads today, sent to people; each types their name; the record holds who, when and
+the file's SHA-256; signed copy as a zip. A simple electronic signature. Reminders show on Home only.
+**Dates to watch (HR and managers).** `#dates`: end of probation, permits, certificates; on Home inside the warning time and as a calendar.
+**Payroll hand-off file (HR).** `#payroll`: the provider's own columns, saved per provider, a preview, totals counted twice.
+**First week page.** `#firstweek/<person>` to write it, `#welcome/<key>` for the new hire before day one; it ends on its date.
+**Suggestion box.** `#suggest`: no author, no time, a secret key in the writer's browser; arrives on a Monday after five people outside HR
+have signed in; closed under five people outside HR.
+
 **Planning pack.** $149 once per company (`server_code/lifetime_config.py`), off until the App Secret `stripe_secret_key` is
-set. It covers past dates, comparing dates, carrying out re-org plans, and more than one draft or saved report. Data export, payroll export, privacy and the
+set. It covers past dates, comparing dates, carrying out re-org plans, more than one draft or saved report, payroll files in your own layout, and more than 10 signature requests a month. Data export, payroll export, privacy and the
 anonymous pulse are never part of it.
 
 **Reports (HR).** Headcount, starting soon, on leave, 12-month turnover, new hires, regretted leavers; charts for the

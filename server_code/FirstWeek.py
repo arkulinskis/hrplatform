@@ -17,6 +17,11 @@ from . import Access, Leave
 MAX_AFTER = 30
 
 
+def _opens(e):
+    """The day the private address counts from: the start, or today for someone who already started."""
+    return max(e["start_date"] or C.now().date(), C.now().date())
+
+
 def _may(cx, e):
     return cx.is_admin or W.is_above(cx.emp, e)
 
@@ -85,7 +90,7 @@ def due_for(cx):
         return []
     today = C.now().date()
     return [e for e in W.active_people(cx.company) if e["start_date"] is not None and today <= e["start_date"] <= today + dt.timedelta(days=14)
-            and _row(cx, e) is None]
+            and e != cx.emp and _row(cx, e) is None]
 
 
 def mine(cx):
@@ -105,7 +110,7 @@ def first_week(emp_id=None):
     out = {"person": W.name(e), "person_id": e.get_id(), "may_edit": _may(cx, e) and e != cx.emp, "exists": w is not None, "page": _page(cx.company, e, data)}
     if not out["may_edit"]:
         return C.ok(**out) if w is not None else C.fail("There is no first week page for you.")
-    start = e["start_date"] or C.now().date()
+    start = _opens(e)
     out.update(data=data, key=w["token"] if w is not None else None, until=C.iso(w["until"]) if w is not None and w["until"] else
                C.iso(start + dt.timedelta(days=7)), last=C.iso(start + dt.timedelta(days=MAX_AFTER)), opened=C.iso(w["opened_on"]) if w is not None else None,
                ended=w is not None and w["until"] is not None and w["until"] < C.now().date(),
@@ -122,10 +127,10 @@ def save_first_week(emp_id, data, until=None):
     e = W.emp_in(cx, emp_id)
     if e is None or not _may(cx, e) or e == cx.emp:
         return C.fail("Only their managers and HR can change this page.")
-    start = e["start_date"] or C.now().date()
+    start = _opens(e)
     end = Leave._date(until) or start + dt.timedelta(days=7)
     if end > start + dt.timedelta(days=MAX_AFTER):
-        return C.fail("The private address can stay open up to %d days after the start." % MAX_AFTER)
+        return C.fail("The private address can stay open up to %d days after the start, or from today if they already started." % MAX_AFTER)
     vals = dict(data=_clean(cx, data), until=end, by_name=cx.name, updated=C.now())
     w = _row(cx, e)
     if w is None:

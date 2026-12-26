@@ -6,7 +6,7 @@
   <section>
     <div anvil:name="write_part" class="r2-form">
       <label class="ui-field"><span>Your message</span><anvil-component type="TextArea" name="text_box" prop:height="150"></anvil-component></label>
-      <anvil-component type="Button" name="send_button" prop:text="Send without my name" prop:role='["btn", "btn-primary"]'></anvil-component>
+      <div class="ui-row"><anvil-component type="Button" name="send_button" prop:text="Send without my name" prop:role='["btn", "btn-primary"]'></anvil-component></div>
     </div>
     <div class="ui-note" anvil:name="closed_part"><anvil-component type="Label" name="closed_text"></anvil-component></div>
     <div anvil:name="mine_part"><h2 class="r2-h">Your threads in this browser</h2><anvil-component type="RepeatingPanel" name="mine_panel" prop:item_template="HR_Platform.Items.ThreadCard" prop:role='["r2-threads"]'></anvil-component></div>

@@ -151,7 +151,7 @@ def _build(cx, lay, s, e_):
             note("asked for %s in this period, not answered yet, so not in the file" % Leave.C_days(x["pending"]))
         inside = [c for c in x["changes"] if c["field"] == "Pay rate" and c["effective"] > s]
         if inside:
-            note("pay changed on %s, inside the period: the file has the pay on the last day" % C.iso(inside[-1]["effective"]))
+            note("pay changed on %s, inside the period: the file has the pay on the last day" % "{0.day} {0:%b %Y}".format(inside[-1]["effective"]))
         for c, cell in zip(lay["cols"], cells):
             if not cell and c["source"] not in ("end", "changes", "rate", "fixed"):
                 note("%s is empty" % (c["head"] or "a column"))

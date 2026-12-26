@@ -247,6 +247,12 @@ assert r["due"] > (today + dt.timedelta(days=360)).isoformat() and call("access_
 csv_text = ok(call("run_report", {"fields": ["title"]}, today.isoformat()))
 assert csv_text["csv"] is None and ok(call("run_report", {"fields": ["title"]}, today.isoformat(), True))["csv"]
 
+was = call("get_company")["departments"]
+ok(call("save_list", "departments", was + ["Legal A"], was))
+ok(call("save_list", "departments", was[1:] + ["Legal B"], was))
+assert call("get_company")["departments"] == was[1:] + ["Legal A", "Legal B"], "two people changing the same list both keep their change"
+ok(call("save_list", "departments", was))
+
 # ---------------------------------------------------------------- time off import
 D = M["Dates"]
 assert D.parse("03/04/2027", "dmy") == dt.date(2027, 4, 3) and D.parse("03/04/2027", "mdy") == dt.date(2027, 3, 4) and D.parse("31.12.2026", "dmy") == dt.date(2026, 12, 31) and D.parse("31.12.2026", "mdy") is None
