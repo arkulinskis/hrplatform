@@ -95,6 +95,12 @@
               <div class="hr-sec-head"><h2>Kudos received</h2></div>
               <anvil-component type="RepeatingPanel" name="kudos_panel" prop:item_template="HR_Platform.Items.KudosCard" prop:role='["hr-kudos-stack"]'></anvil-component>
             </section>
+            <section class="hr-panel" anvil:name="dates_part">
+              <div class="hr-sec-head"><h2>Dates to watch</h2><a class="hr-h-more" href="#dates">Open</a></div>
+              <anvil-component type="RepeatingPanel" name="dates_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component>
+              <p class="hr-empty-line" anvil:name="no_dates">None. The end of a probation or a permit can be added under Dates to watch.</p>
+              <p class="r2-inline-link" anvil:name="week_line"><a anvil:name="week_link" href="#firstweek">Their first week page</a></p>
+            </section>
             <section class="hr-panel" anvil:name="notes_part">
               <div class="hr-sec-head"><h2>HR notes</h2>
                 <anvil-component type="Button" name="edit_notes_button" prop:text="Edit" prop:role='["btn", "btn-sm", "ic-edit"]'></anvil-component></div>
@@ -149,6 +155,7 @@
               <div class="hr-sec-head"><h2>Files</h2>
                 <anvil-component type="FileLoader" name="uploader" prop:text="Upload a file" prop:role='["btn", "btn-sm", "hr-upload"]'></anvil-component></div>
               <anvil-component type="RepeatingPanel" name="files_panel" prop:item_template="HR_Platform.Items.FileRow" prop:role='["hr-files"]'></anvil-component>
+              <div anvil:name="signed_part"><h3 class="r2-h3">Signed documents</h3><anvil-component type="RepeatingPanel" name="signed_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component></div>
               <p class="hr-empty-line" anvil:name="no_files">No files yet. Contracts, certificates and letters can live here (up to 8 MB each).</p>
             </section>
             <section class="hr-panel">

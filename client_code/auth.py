@@ -89,4 +89,5 @@ def google(name=""):
 def sign_out():
     anvil.users.logout()
     legal.signed_out()
+    anvil.server.call_s("get_me")  # ends the server's "this browser was seen" mark: the next sign-in is a new line in the access log
     state.set_me(None)

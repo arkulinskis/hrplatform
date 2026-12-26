@@ -1,0 +1,28 @@
+<anvil-form layout="HR_Platform.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap r2-page">
+<div class="ui-page-head"><div><h1>Québec leave rules</h1><p class="hr-lede">Vacation by length of service and the paid holidays, next to what your company gives. Information from the CNESST's pages, not legal advice.</p></div></div><div anvil:name="denied_box" class="ui-empty"><i class="ic ic-lock"></i><h2>Leave rules are for HR admins</h2></div>
+<div anvil:name="main_box">
+<div class="r2-switch"><anvil-component type="CheckBox" name="on_box" prop:text="Compare my company with Québec's rules"></anvil-component><p class="fine-print">For employers under Québec's Act respecting labour standards. Not for other provinces, federally regulated employers, the clothing industry, or a decree or collective agreement with its own rules. Turning it on changes no balance.</p></div>
+<div anvil:name="on_part">
+  <section class="r2-sec"><h2>Vacation this year</h2>
+    <anvil-component type="Label" name="vac_line" prop:role='["r2-lead"]'></anvil-component>
+    <div class="r2-ask"><label class="ui-field"><span>Which type is vacation</span><anvil-component type="DropDown" name="type_box"></anvil-component></label></div>
+    <anvil-component type="RepeatingPanel" name="people_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component>
+    <div anvil:name="gap_part"><h3>Below the minimum</h3><p class="hr-lede">Tick who should get a correction up to the minimum. Nothing changes until you press the button.</p>
+      <anvil-component type="RepeatingPanel" name="gap_panel" prop:item_template="HR_Platform.Items.TickRow" prop:role='["r2-ticks"]'></anvil-component> <anvil-component type="Button" name="raise_button" prop:text="Add the corrections" prop:role='["btn", "btn-primary"]'></anvil-component></div>
+  </section>
+  <section class="r2-sec"><h2>Paid statutory holidays</h2>
+    <div class="r2-ask"><label class="ui-field"><span>In spring we give</span><anvil-component type="DropDown" name="spring_box"></anvil-component></label> <anvil-component type="Button" name="hol_button" prop:text="Add the missing days" prop:role='["btn"]'></anvil-component></div>
+    <anvil-component type="RepeatingPanel" name="hol_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component>
+  </section>
+</div>
+<section class="r2-sec"><h2>The rules, and where they are written</h2>
+  <anvil-component type="Label" name="checked_line" prop:role='["r2-lead"]'></anvil-component>
+  <anvil-component type="RepeatingPanel" name="rules_panel" prop:item_template="HR_Platform.Items.RuleRow" prop:role='["r2-list"]'></anvil-component>
+  <h3>Left open</h3><anvil-component type="Label" name="open_text" prop:role='["r2-said"]'></anvil-component>
+</section>
+</div>
+    </div>
+  </anvil-block>
+</anvil-form>

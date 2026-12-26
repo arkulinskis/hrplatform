@@ -55,6 +55,8 @@ class Checklist(ChecklistTemplate):
         self.kind_badge.role = ["badge", "badge-brand" if onboarding else "badge-warn"]
         when = state.fmt_date(cl.get("date")) if cl.get("date") else "not set"
         self.date_line.text = ("Starts %s" if onboarding else "Last day %s") % when
+        self.week_line.visible = onboarding and cl.get("person_id") != state.emp_id() and (state.is_hr() or state.is_manager())
+        state.set_attr(self.week_link, "href", router.href("firstweek", cl.get("person_id") or ""))
         if cl.get("title_job"):
             self.date_line.text += " · " + cl["title_job"]
         self.emp_title.text = "New hire" if onboarding else cl.get("person", "").split(" ")[0] or "The person"

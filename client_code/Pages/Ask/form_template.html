@@ -1,0 +1,29 @@
+<anvil-form layout="HR_Platform.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap r2-page">
+<div class="ui-page-head"><div><h1>Ask in a few words</h1><p class="hr-lede">Write it the way you would in a chat. The request form opens filled in, and you get a short message to paste for your manager.</p></div></div>
+<div class="r2-two">
+  <section>
+    <label class="ui-field"><span>What do you need?</span><anvil-component type="TextBox" name="text_box" prop:placeholder="vacation 5 to 7 jan"></anvil-component></label>
+    <anvil-component type="Button" name="go_button" prop:text="Fill in the form" prop:role='["btn", "btn-primary"]'></anvil-component>
+    <anvil-component type="Label" name="heard" prop:role='["r2-lead"]'></anvil-component>
+    <div anvil:name="sent_part" class="r2-sent">
+      <h2>Tell your manager</h2>
+      <p class="hr-lede">Paste this in your chat. The link only works for your manager and HR, after they sign in.</p>
+      <anvil-component type="Label" name="message" prop:role='["r2-copybox"]'></anvil-component>
+      <anvil-component type="Button" name="copy_button" prop:text="Copy the message" prop:role='["btn", "btn-primary", "ic-copy"]'></anvil-component>
+    </div>
+  </section>
+  <section class="r2-aside">
+    <h2 class="r2-h">From Slack, Teams or any chat</h2>
+    <p>Save a link like this one in your team's channel. Change the words after <b>ask/</b> and it opens this page with them.</p>
+    <anvil-component type="Label" name="link_label" prop:role='["r2-copybox"]'></anvil-component>
+    <anvil-component type="Button" name="link_button" prop:text="Copy the link" prop:role='["btn", "ic-copy"]'></anvil-component>
+    <p class="fine-print">This is a link, not a Slack or Teams app: nothing is sent to the chat by itself.</p>
+    <h2 class="r2-h">Waiting for an answer</h2>
+    <anvil-component type="RepeatingPanel" name="wait_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component><p class="hr-empty-line" anvil:name="no_wait">Nothing is waiting.</p>
+  </section>
+</div>
+    </div>
+  </anvil-block>
+</anvil-form>

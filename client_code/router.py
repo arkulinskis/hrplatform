@@ -39,6 +39,18 @@ PAGES = {
     "reports": ("member", "Reports"),
     "settings": ("member", "Settings"),
     "more": ("member", "Everything"),
+    "access": ("member", "Security and access review"),
+    "leaveimport": ("member", "Vacation spreadsheet"),
+    "rules": ("member", "Québec leave rules"),
+    "ask": ("member", "Ask for time off"),
+    "approve": ("member", "Time off request"),
+    "away": (None, "Who's away"),
+    "sign": ("member", "Documents to sign"),
+    "dates": ("member", "Dates to watch"),
+    "payroll": ("member", "Payroll file"),
+    "firstweek": ("member", "First week"),
+    "welcome": (None, "Your first week"),
+    "suggest": ("member", "Suggestion box"),
     "profile": ("user", "Your account"),
     "admin": ("admin", "Site admin"),
 }
@@ -52,7 +64,8 @@ _r: dict = {"after": "", "listening": False}
 # page -> the menu item it belongs to (so "Job pipeline" lights up Hiring)
 SECTION = {"person": "people", "org": "people", "plans": "people", "plan": "people", "job": "hiring", "checklist": "more", "onboarding": "more",
            "review": "performance", "cycle": "performance", "docs": "more", "policy": "more", "reports": "more",
-           "settings": "more"}
+           "settings": "more", "access": "more", "leaveimport": "timeoff", "rules": "timeoff", "ask": "timeoff", "approve": "timeoff",
+           "sign": "more", "dates": "more", "payroll": "more", "firstweek": "more", "suggest": "more"}
 
 
 def _form(name):
@@ -129,6 +142,42 @@ def _form(name):
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile
+    if name == "access":
+        from .Pages.Access import Access
+        return Access
+    if name == "leaveimport":
+        from .Pages.LeaveImport import LeaveImport
+        return LeaveImport
+    if name == "rules":
+        from .Pages.Rules import Rules
+        return Rules
+    if name == "ask":
+        from .Pages.Ask import Ask
+        return Ask
+    if name == "approve":
+        from .Pages.Approve import Approve
+        return Approve
+    if name == "away":
+        from .Pages.Away import Away
+        return Away
+    if name == "sign":
+        from .Pages.Sign import Sign
+        return Sign
+    if name == "dates":
+        from .Pages.Dates import Dates
+        return Dates
+    if name == "payroll":
+        from .Pages.Payroll import Payroll
+        return Payroll
+    if name == "firstweek":
+        from .Pages.FirstWeek import FirstWeek
+        return FirstWeek
+    if name == "welcome":
+        from .Pages.Welcome import Welcome
+        return Welcome
+    if name == "suggest":
+        from .Pages.Suggest import Suggest
+        return Suggest
     from .Pages.Admin import Admin
     return Admin
 

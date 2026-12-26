@@ -290,7 +290,7 @@ def _booking(row, d, e, t, today, order, hol, reqs, adj, planned):
         row["issues"].append("only weekends or holidays")
         return
     half = (given is not None and given % 1 == 0.5) or (a == b and (bool(part) or bool(HALF.search(word))))
-    books = [(a, b, count, None)]
+    books: list = [(a, b, count, None)]
     if half and count == 1:
         books = [(b if a == b else next(x for x in _days(a, b) if Leave.working_days(x, x, hol)),) * 2 + (0.5, part or "am")]
     elif half:   # 2.5 days: whole days, and half of the last one
@@ -401,7 +401,7 @@ def leave_import_apply(text, options=None):
                             decided_by_name=cx.name, decided_at=now, created=now, is_demo=bool(e["is_demo"]), batch=batch))
     app_tables.leave_adjustments.add_rows(fix)
     app_tables.leave_requests.add_rows(off)
-    what = "%d %s, %s" % (len(good), "row" if len(good) == 1 else "rows", "balances" if w["mode"] == "balances" else "%s off" % Leave.C_days(sum(x["days"] for x in off)))
+    what = "%d %s, %s" % (len(good), "row" if len(good) == 1 else "rows", "balances" if w["mode"] == "balances" else "%s off" % Leave.C_days(sum(float(x["days"]) for x in off)))
     app_tables.leave_imports.add_row(company=cx.company, by_name=cx.name, created=now, kind=w["mode"], status="in", batch=batch, summary=what)
     W.log(cx.company, None, "time", "Time off import", "", what, cx.name)
     return C.ok(done=len(good), skipped=len(w["rows"]) - len(good), what=what, imports=_imports(cx))

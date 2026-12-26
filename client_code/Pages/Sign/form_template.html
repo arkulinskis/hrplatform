@@ -1,0 +1,54 @@
+<anvil-form layout="HR_Platform.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap r2-page">
+<div anvil:name="list_part"><div class="ui-page-head"><div><h1>Documents to sign</h1><p class="hr-lede">Open the document, type your name, keep a copy. A simple electronic signature: it records who, when and exactly which file.</p></div></div>
+  <section anvil:name="todo_part"><h2 class="r2-h">Waiting for you</h2><anvil-component type="RepeatingPanel" name="todo_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component></section>
+  <section class="r2-sec" anvil:name="done_part"><h2>Signed by you</h2><anvil-component type="RepeatingPanel" name="done_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component></section>
+  <p class="hr-empty-line" anvil:name="nothing">Nobody has sent you a document to sign.</p>
+  <div anvil:name="hr_part">
+    <section class="r2-sec">
+      <div class="r2-top"><h2>Sent by HR</h2><anvil-component type="Button" name="new_button" prop:text="Send a document" prop:role='["btn", "btn-primary", "ic-plus"]'></anvil-component></div>
+      <div anvil:name="form_part" class="r2-form">
+        <label class="ui-field"><span>Title</span><anvil-component type="TextBox" name="title_box" prop:placeholder="Home office agreement"></anvil-component></label>
+        <div class="r2-ask"><label class="ui-field"><span>A policy, as it reads today</span><anvil-component type="DropDown" name="policy_box"></anvil-component></label> <anvil-component type="FileLoader" name="file_box" prop:text="or a file, up to 8 MB" prop:role='["btn", "ic-upload"]'></anvil-component> <anvil-component type="Label" name="file_name"></anvil-component></div>
+        <label class="ui-field"><span>Message <em>(optional)</em></span><anvil-component type="TextArea" name="message_box" prop:height="70"></anvil-component></label>
+        <div class="r2-ask"><label class="ui-field"><span>Sign by <em>(optional)</em></span><anvil-component type="TextBox" name="due_box"></anvil-component></label> <label class="ui-field"><span>Tick quickly</span><anvil-component type="DropDown" name="quick_box"></anvil-component></label></div>
+        <anvil-component type="RepeatingPanel" name="people_panel" prop:item_template="HR_Platform.Items.TickRow" prop:role='["r2-ticks"]'></anvil-component>
+        <anvil-component type="Label" name="used_line" prop:role='["fine-print"]'></anvil-component>
+        <div class="ui-row"><anvil-component type="Button" name="send_button" prop:text="Send" prop:role='["btn", "btn-primary"]'></anvil-component> <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component></div>
+      </div>
+      <anvil-component type="RepeatingPanel" name="docs_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component>
+      <p class="hr-empty-line" anvil:name="no_docs">Nothing sent yet.</p>
+    </section>
+  </div>
+</div>
+<div anvil:name="one_part" class="r2-narrow">
+  <a class="hi-back" href="#sign"><i class="ic ic-back"></i>All documents</a>
+  <anvil-component type="Label" name="one_title" prop:role='["page-title", "hr-name"]'></anvil-component>
+  <anvil-component type="Label" name="one_meta" prop:role='["hr-lede"]'></anvil-component>
+  <anvil-component type="Label" name="one_message" prop:role='["r2-said"]'></anvil-component>
+  <div class="r2-paper" anvil:name="paper" tabindex="0" role="region" aria-label="The document"><anvil-component type="Label" name="paper_text" prop:role='["r2-said"]'></anvil-component></div>
+  <anvil-component type="Button" name="open_button" prop:text="Open the document" prop:role='["btn", "btn-primary", "ic-file"]'></anvil-component>
+  <anvil-component type="Label" name="sha" prop:role='["r2-sha"]'></anvil-component>
+  <div anvil:name="sign_part" class="r2-form">
+    <label class="ui-field"><span>Type your full name</span><anvil-component type="TextBox" name="name_box"></anvil-component></label>
+    <anvil-component type="CheckBox" name="agree_box" prop:text="I have read this document and agree to sign it electronically"></anvil-component>
+    <div class="ui-row"><anvil-component type="Button" name="sign_button" prop:text="Sign" prop:role='["btn", "btn-primary"]'></anvil-component> <anvil-component type="Button" name="no_button" prop:text="I can't sign this" prop:role='["btn", "btn-ghost"]'></anvil-component></div>
+    <div anvil:name="no_part"><label class="ui-field"><span>Why not, or what should change?</span><anvil-component type="TextArea" name="reason_box" prop:height="70"></anvil-component></label> <anvil-component type="Button" name="reason_button" prop:text="Send to HR" prop:role='["btn"]'></anvil-component></div>
+  </div>
+  <div anvil:name="signed_part"><p class="r2-lead"><i class="ic ic-check"></i> <anvil-component type="Label" name="signed_line" prop:role='["hr-inline"]'></anvil-component></p><anvil-component type="Button" name="copy_button" prop:text="Download the signed copy" prop:role='["btn", "ic-download"]'></anvil-component></div>
+</div>
+<div anvil:name="doc_part">
+  <a class="hi-back" href="#sign"><i class="ic ic-back"></i>All documents</a>
+  <anvil-component type="Label" name="doc_title" prop:role='["page-title", "hr-name"]'></anvil-component>
+  <anvil-component type="Label" name="doc_meta" prop:role='["hr-lede"]'></anvil-component>
+  <anvil-component type="Label" name="doc_sha" prop:role='["r2-sha"]'></anvil-component>
+  <div class="ui-row"><anvil-component type="Button" name="remind_button" prop:text="Remind everyone who hasn't signed" prop:role='["btn", "btn-primary", "ic-bell"]'></anvil-component> <anvil-component type="Button" name="file_button" prop:text="Open the file" prop:role='["btn", "ic-file"]'></anvil-component> <anvil-component type="Button" name="close_button" prop:text="Stop collecting" prop:role='["btn", "btn-ghost"]'></anvil-component> <anvil-component type="Button" name="delete_button" prop:text="Take it back" prop:role='["btn", "btn-ghost", "ic-trash"]'></anvil-component></div>
+  <p class="fine-print">A reminder puts the document at the top of their Home page the next time they open the app. No email is sent.</p>
+  <anvil-component type="RepeatingPanel" name="sig_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component>
+  <div class="r2-ask" anvil:name="add_part"><label class="ui-field"><span>Ask someone else too</span><anvil-component type="DropDown" name="add_box"></anvil-component></label> <anvil-component type="Button" name="add_button" prop:text="Ask" prop:role='["btn", "ic-plus"]'></anvil-component></div>
+</div>
+<div class="ui-empty" anvil:name="missing_part"><i class="ic ic-lock"></i><h1>You can't open this document</h1><anvil-component type="Label" name="missing_text"></anvil-component></div>
+    </div>
+  </anvil-block>
+</anvil-form>

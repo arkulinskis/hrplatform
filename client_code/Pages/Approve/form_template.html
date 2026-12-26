@@ -1,0 +1,12 @@
+<anvil-form layout="HR_Platform.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap r2-page">
+<a class="hi-back" href="#timeoff/approvals"><i class="ic ic-back"></i>All requests</a><div class="ui-page-head"><div><h1>Time off request</h1></div></div>
+<div anvil:name="found_part">
+  <anvil-component type="RepeatingPanel" name="req_panel" prop:item_template="HR_Platform.Items.LeaveRow" prop:role='["to-list"]'></anvil-component>
+  <anvil-component type="Label" name="left_line" prop:role='["r2-lead"]'></anvil-component>
+</div>
+<div class="ui-empty" anvil:name="missing_part"><i class="ic ic-lock"></i><h2>You can't open this request</h2><anvil-component type="Label" name="missing_text"></anvil-component></div>
+    </div>
+  </anvil-block>
+</anvil-form>

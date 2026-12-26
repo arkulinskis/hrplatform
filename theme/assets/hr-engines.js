@@ -282,6 +282,10 @@
     return true;
   };
   /* Resolves true when the text reached the clipboard, false when the browser refused (Anvil awaits the promise). */
+  HR.secret = function () {  // 48 hex characters from the browser's secure random source
+    var b = new Uint8Array(24); crypto.getRandomValues(b);
+    return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  };
   HR.copy = function (text) {
     function fallback() {  // no clipboard permission (unfocused page, old browser): copy through a hidden field
       var t = document.createElement('textarea'), ok = false; t.value = text; t.setAttribute('readonly', '');

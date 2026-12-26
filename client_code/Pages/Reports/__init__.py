@@ -111,7 +111,7 @@ class Reports(ReportsTemplate):
         first = today.replace(day=1)
         last = (first.replace(day=28) + datetime.timedelta(days=4)).replace(day=1) - datetime.timedelta(days=1)
         self.start_box.text, self.end_box.text = first.isoformat(), last.isoformat()
-        self._csv = self._diff_csv = None
+        self._diffed: tuple = ()
         self._fields, self._group, self._filters = ["title", "department", "manager", "start_date"], "", {}
         self.diff_part.visible = False
         if hr:
@@ -156,7 +156,6 @@ class Reports(ReportsTemplate):
         r = pack.call("run_report", self._spec(), self._day)
         if r is None:
             return False
-        self._csv = r
         self.table.data = r
         when = "today" if r["day"] == r["today"] else "on %s" % state.fmt_date(r["day"])
         self.count_text.text = "%s %s%s" % (state.plural(r["count"], "person", "people"), when,
@@ -227,9 +226,10 @@ class Reports(ReportsTemplate):
 
     @handle("csv_button", "click")
     def csv_button_click(self, **event_args):
-        if self._csv:
-            state.download_text(self._csv["csv"], self._csv["name"], "text/csv")
-            state.toast("Downloaded %s" % state.plural(self._csv["count"], "person", "people"), "ok")
+        r = pack.call("run_report", self._spec(), self._day, True)
+        if r:
+            state.download_text(r["csv"], r["name"], "text/csv")
+            state.toast("Downloaded %s" % state.plural(r["count"], "person", "people"), "ok")
 
     # ---- saved reports
     def _show_saved(self, saved, pick=""):
@@ -281,7 +281,7 @@ class Reports(ReportsTemplate):
             self.diff_button.enabled = True
         if r is None:
             return
-        self._diff_csv = r
+        self._diffed = (self.a_box.text, self.b_box.text, bool(self.diff_pay_box.checked))
         self.diff_part.visible = True
         self.pay_col.visible = bool(self.diff_pay_box.checked)
         net = r["after"] - r["before"]
@@ -294,8 +294,9 @@ class Reports(ReportsTemplate):
 
     @handle("diff_csv", "click")
     def diff_csv_click(self, **event_args):
-        if self._diff_csv:
-            state.download_text(self._diff_csv["csv"], self._diff_csv["name"], "text/csv")
+        r = pack.call("compare_days", *self._diffed, True) if self._diffed else None
+        if r:
+            state.download_text(r["csv"], r["name"], "text/csv")
 
     def _load(self):
         d = state.call("get_reports")

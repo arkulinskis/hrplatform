@@ -1,0 +1,13 @@
+<div class="ui aw">
+  <anvil-component type="Timer" name="timer" prop:interval="0"></anvil-component>
+  <main anvil:name="ok_part">
+    <section class="aw-today">
+      <anvil-component type="Label" name="date" prop:role='["aw-date"]'></anvil-component>
+      <anvil-component type="Label" name="today_line" prop:role='["aw-line"]'></anvil-component>
+      <anvil-component type="RepeatingPanel" name="today_panel" prop:item_template="HR_Platform.Items.AwayName" prop:role='["aw-names"]'></anvil-component>
+    </section>
+    <section class="aw-next" aria-label="The next working days"><anvil-component type="RepeatingPanel" name="next_panel" prop:item_template="HR_Platform.Items.AwayDay" prop:role='["aw-days"]'></anvil-component></section>
+    <anvil-component type="Label" name="foot" prop:role='["aw-foot"]'></anvil-component>
+  </main>
+  <main class="ui-empty" anvil:name="bad_part"><i class="ic ic-calendar"></i><h1>This screen is off</h1><anvil-component type="Label" name="bad_text"></anvil-component></main>
+</div>

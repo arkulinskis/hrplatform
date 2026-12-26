@@ -262,6 +262,47 @@ def today_iso():
     return datetime.date.today().isoformat()
 
 
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def weekday_date(iso, long=False):
+    """'2027-01-05' -> 'Tuesday 5 Jan' (long: 'Tuesday 5 January')."""
+    import datetime
+    if not iso:
+        return ""
+    d = datetime.date(int(iso[:4]), int(iso[5:7]), int(iso[8:10]))
+    return "%s %d %s" % (DAYS[d.weekday()], d.day, (MONTHS_LONG if long else MONTHS)[d.month - 1])
+
+
+def when(iso):
+    """An ISO moment in this browser's time zone: '5 Jan 2027, 14:03'."""
+    if not iso:
+        return ""
+    d = anvil.js.new(window.Date, iso)
+    return "%d %s %d, %02d:%02d" % (d.getDate(), MONTHS[int(d.getMonth())], d.getFullYear(), d.getHours(), d.getMinutes())
+
+
+def clock():
+    d = anvil.js.new(window.Date)
+    return "%02d:%02d" % (d.getHours(), d.getMinutes())
+
+
+def app_url(name, *args):
+    """The full address of a page, to paste somewhere else."""
+    from . import router
+    return "%s%s%s" % (window.location.origin, window.location.pathname, router.href(name, *args))
+
+
+def copy(text, done="Copied"):
+    ok = window.HR.copy(text)
+    toast(done if ok else "Select the text and copy it yourself.", "ok" if ok else "error")
+
+
+def later(fn):
+    """Run fn after the page is on the screen (a dialog opened inside the show event would hold the page back)."""
+    window.setTimeout(anvil.js.report_exceptions(fn), 60)
+
+
 def download_text(text, name, mime="text/plain"):
     """Save text as a file in the browser (CSV and JSON exports)."""
     window.HR.download(text, name, mime)

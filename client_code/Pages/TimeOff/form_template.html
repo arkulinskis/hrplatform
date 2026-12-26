@@ -25,6 +25,7 @@
         <div class="to-balances">
           <anvil-component type="RepeatingPanel" name="bal_panel" prop:item_template="HR_Platform.Items.BalanceCard" prop:role='["hr-bal-grid"]'></anvil-component>
         </div>
+        <p class="r2-inline-link"><a href="#ask">Asking from a chat? Get a link that fills this in</a></p>
         <div class="hr-empty-line" anvil:name="no_bal">No types of time off are set up yet. HR adds them in Settings, Time off.</div>
 
         <section class="hr-section">
@@ -68,6 +69,18 @@
           <anvil-component type="Button" name="feed_make" prop:text="Get my calendar address" prop:role='["btn", "ic-link"]'></anvil-component>
           <p class="fine-print">Google and Outlook check for news every few hours, so a new day off can take a while to appear.</p>
         </section>
+        <section class="to-feed" anvil:name="board_part" aria-labelledby="to-board-h">
+          <h2 class="hr-h" id="to-board-h">A screen for the wall</h2>
+          <p class="hr-lede">One address for a screen in the office: today and the next five working days, first names and "away", never the type of leave. It needs no sign-in, so whoever has the address can read it.</p>
+          <div anvil:name="board_on" class="to-feed-on">
+            <anvil-component type="TextBox" name="board_box"></anvil-component>
+            <anvil-component type="Button" name="board_copy" prop:text="Copy" prop:role='["btn", "ic-copy"]'></anvil-component>
+            <anvil-component type="Button" name="board_new" prop:text="Replace the address" prop:role='["btn", "btn-ghost"]'></anvil-component>
+            <anvil-component type="Button" name="board_off" prop:text="Turn off" prop:role='["btn", "btn-ghost"]'></anvil-component>
+          </div>
+          <anvil-component type="Button" name="board_make" prop:text="Make the screen's address" prop:role='["btn", "ic-link"]'></anvil-component>
+          <anvil-component type="Label" name="board_feed" prop:role='["fine-print"]'></anvil-component>
+        </section>
         <section class="hr-section">
           <h2 class="hr-h">Who's out</h2>
           <anvil-component type="Label" name="out_count" prop:role='["fine-print", "to-out-count"]'></anvil-component>
@@ -94,6 +107,7 @@
       <div anvil:name="hol_part">
         <h2 class="hr-h">Public holidays</h2>
         <p class="hr-lede">Days the whole company is off. They never count against anyone's balance.</p>
+        <p class="r2-inline-link" anvil:name="rules_link"><a href="#rules">In Québec? Compare your vacation and holidays with the rules</a></p>
         <div class="hr-panel to-hol-add" anvil:name="hol_add">
           <h3 class="hr-group-title">Add a holiday</h3>
           <div class="to-hol-form">

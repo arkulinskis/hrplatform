@@ -1,0 +1,23 @@
+<anvil-form layout="HR_Platform.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap r2-page">
+<div class="ui-page-head"><div><h1>Payroll hand-off file</h1><p class="hr-lede">Lay out the columns your payroll provider asks for, once. After that it is one download each pay period, with the totals checked.</p></div></div><div anvil:name="denied_box" class="ui-empty"><i class="ic ic-lock"></i><h2>Payroll files are for HR admins</h2></div>
+<div anvil:name="main_box">
+<div class="r2-ask r2-topbar"><label class="ui-field"><span>Layout</span><anvil-component type="DropDown" name="layout_box"></anvil-component></label> <label class="ui-field"><span>First day</span><anvil-component type="TextBox" name="start_box"></anvil-component></label> <label class="ui-field"><span>Last day</span><anvil-component type="TextBox" name="end_box"></anvil-component></label> <anvil-component type="Button" name="file_button" prop:text="Download the file" prop:role='["btn", "btn-primary", "ic-download"]'></anvil-component></div>
+<anvil-component type="Label" name="warn_line" prop:role='["r2-lead"]'></anvil-component>
+<anvil-component type="RepeatingPanel" name="warn_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-list"]'></anvil-component>
+<div class="r2-totals"><anvil-component type="RepeatingPanel" name="total_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-totals-in"]'></anvil-component></div>
+<anvil-component type="HR_Platform.Components.ReportTable" name="table"></anvil-component>
+<section class="r2-sec">
+  <h2>The columns</h2>
+  <p class="hr-lede">Copy the names from your provider's own import page or sample file. This app doesn't know any provider's format, so send yourself a test file first.</p>
+  <anvil-component type="RepeatingPanel" name="col_panel" prop:item_template="HR_Platform.Items.PayCol" prop:role='["r2-cols"]'></anvil-component>
+  <div class="ui-row"><anvil-component type="Button" name="add_button" prop:text="Add a column" prop:role='["btn", "ic-plus"]'></anvil-component></div>
+  <div class="r2-ask"><label class="ui-field"><span>Dates</span><anvil-component type="DropDown" name="dates_box"></anvil-component></label> <label class="ui-field"><span>Decimal sign</span><anvil-component type="DropDown" name="decimal_box"></anvil-component></label> <label class="ui-field"><span>Between columns</span><anvil-component type="DropDown" name="sep_box"></anvil-component></label> <label class="ui-field"><span>Hours in a work day</span><anvil-component type="TextBox" name="hours_box"></anvil-component></label> <anvil-component type="CheckBox" name="head_box" prop:text="Column names in the first line"></anvil-component></div>
+  <div class="r2-ask"><label class="ui-field"><span>Name of this layout</span><anvil-component type="TextBox" name="name_box" prop:placeholder="Our payroll provider"></anvil-component></label> <anvil-component type="Button" name="save_button" prop:text="Save the layout" prop:role='["btn"]'></anvil-component> <anvil-component type="Button" name="delete_button" prop:text="Delete it" prop:role='["btn", "btn-ghost", "ic-trash"]'></anvil-component></div>
+  <anvil-component type="Label" name="pack_line" prop:role='["fine-print"]'></anvil-component>
+</section>
+</div>
+    </div>
+  </anvil-block>
+</anvil-form>

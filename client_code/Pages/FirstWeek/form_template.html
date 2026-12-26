@@ -1,0 +1,38 @@
+<anvil-form layout="HR_Platform.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap r2-page">
+<div anvil:name="own_part"><anvil-component type="RepeatingPanel" name="own_panel" prop:item_template="HR_Platform.Items.WeekPage"></anvil-component></div>
+<div anvil:name="edit_part">
+  <a class="hi-back" anvil:name="back"><i class="ic ic-back"></i><anvil-component type="Label" name="back_text" prop:role='["hr-inline"]'></anvil-component></a>
+  <anvil-component type="Label" name="title" prop:role='["page-title", "hr-name"]'></anvil-component>
+  <p class="hr-lede">One page for the days before and after the start: the plan, who they meet, what to read. Share it by private link before they have an account.</p>
+  <div class="r2-two r2-two-even">
+    <section class="r2-form">
+      <label class="ui-field"><span>A few words of welcome</span><anvil-component type="TextArea" name="hello_box" prop:placeholder="We're glad you're coming. Here is what the first days look like." prop:height="90"></anvil-component></label>
+      <label class="ui-field"><span>Where to go</span><anvil-component type="TextArea" name="where_box" prop:placeholder="Reception on the 2nd floor, at 9:30" prop:height="60"></anvil-component></label>
+      <label class="ui-field"><span>What to bring</span><anvil-component type="TextArea" name="bring_box" prop:placeholder="Something with your photo on it, for the badge" prop:height="60"></anvil-component></label>
+      <label class="ui-field"><span>Who to ask before day one</span><anvil-component type="TextBox" name="ask_box" prop:placeholder="A first name and how to reach them"></anvil-component></label>
+      <h2 class="r2-h">The plan</h2>
+      <anvil-component type="RepeatingPanel" name="plan_panel" prop:item_template="HR_Platform.Items.PlanLine" prop:role='["r2-list"]'></anvil-component>
+      <div class="ui-row"><anvil-component type="Button" name="line_button" prop:text="Add a line" prop:role='["btn", "ic-plus", "btn-sm"]'></anvil-component></div>
+      <details class="pl-add"><summary>People they'll meet</summary><anvil-component type="RepeatingPanel" name="people_panel" prop:item_template="HR_Platform.Items.TickRow" prop:role='["r2-ticks"]'></anvil-component></details>
+      <details class="pl-add"><summary>Policies to read</summary><anvil-component type="RepeatingPanel" name="docs_panel" prop:item_template="HR_Platform.Items.TickRow" prop:role='["r2-ticks"]'></anvil-component><p class="hr-empty-line" anvil:name="no_docs">There are no policies yet.</p></details>
+      <label class="ui-field"><span>The private link ends after</span><anvil-component type="TextBox" name="until_box"></anvil-component></label>
+      <anvil-component type="Button" name="save_button" prop:text="Save and refresh the preview" prop:role='["btn", "btn-primary"]'></anvil-component>
+    </section>
+    <section>
+      <div class="r2-linkbox" anvil:name="link_part">
+        <h2 class="r2-h">Private link</h2>
+        <anvil-component type="Label" name="link_line"></anvil-component>
+        <anvil-component type="Label" name="link_label" prop:role='["r2-copybox"]'></anvil-component>
+        <div class="ui-row"><anvil-component type="Button" name="copy_button" prop:text="Copy" prop:role='["btn", "ic-copy"]'></anvil-component> <anvil-component type="Button" name="make_button" prop:text="Make the link" prop:role='["btn", "btn-primary", "ic-link"]'></anvil-component> <anvil-component type="Button" name="off_button" prop:text="Turn it off" prop:role='["btn", "btn-ghost"]'></anvil-component></div>
+        <p class="fine-print">Whoever has the link can read the page. It shows first names and job titles: no email, phone, pay or surname. Paste it in your own message; the app sends nothing.</p>
+      </div>
+      <div class="r2-preview" aria-label="Preview"><anvil-component type="RepeatingPanel" name="preview_panel" prop:item_template="HR_Platform.Items.WeekPage"></anvil-component></div>
+    </section>
+  </div>
+</div>
+<div class="ui-empty" anvil:name="missing_part"><i class="ic ic-plane"></i><h1>No page here</h1><anvil-component type="Label" name="missing_text"></anvil-component></div>
+    </div>
+  </anvil-block>
+</anvil-form>

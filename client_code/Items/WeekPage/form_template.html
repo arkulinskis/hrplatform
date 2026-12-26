@@ -1,0 +1,13 @@
+<div class="r2-week">
+  <anvil-component type="Label" name="hello_h" prop:role='["r2-week-h"]'></anvil-component>
+  <anvil-component type="Label" name="start" prop:role='["r2-week-start"]'></anvil-component>
+  <anvil-component type="Label" name="hello" prop:role='["r2-said"]'></anvil-component>
+  <div class="r2-week-facts">
+    <div anvil:name="where_part"><h3>Where</h3><anvil-component type="Label" name="where" prop:role='["r2-said"]'></anvil-component></div>
+    <div anvil:name="bring_part"><h3>What to bring</h3><anvil-component type="Label" name="bring" prop:role='["r2-said"]'></anvil-component></div>
+    <div anvil:name="ask_part"><h3>Questions</h3><anvil-component type="Label" name="ask" prop:role='["r2-said"]'></anvil-component></div>
+  </div>
+  <div anvil:name="plan_part"><h2>The plan</h2><anvil-component type="RepeatingPanel" name="plan_panel" prop:item_template="HR_Platform.Items.WeekDay" prop:role='["r2-days"]'></anvil-component></div>
+  <div anvil:name="people_part"><h2>People you'll meet</h2><anvil-component type="RepeatingPanel" name="people_panel" prop:item_template="HR_Platform.Items.InfoRow" prop:role='["r2-meet"]'></anvil-component></div>
+  <div anvil:name="docs_part"><h2>Worth reading</h2><anvil-component type="RepeatingPanel" name="docs_panel" prop:item_template="HR_Platform.Items.WeekPolicy" prop:role='["r2-list"]'></anvil-component></div>
+</div>

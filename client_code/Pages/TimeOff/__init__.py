@@ -41,6 +41,11 @@ class TimeOff(TimeOffTemplate):
             self._feed("get")
         else:
             self._show_feed()
+        self.board_part.visible = self.rules_link.visible = state.is_hr()
+        state.set_control_attr(self.board_box, "readonly", "readonly")
+        state.set_control_attr(self.board_box, "aria-label", "Address of the wall screen")
+        if self.tab == "calendar" and state.is_hr():
+            self._board("get")
 
     # ---- my calendar address
     def _feed(self, action):
@@ -83,6 +88,33 @@ class TimeOff(TimeOffTemplate):
     def feed_off_click(self, **event_args):
         if self._feed("off"):
             state.toast("The address is off", "ok")
+
+    # ---- the wall screen (HR)
+    def _board(self, action):
+        r = state.call("away_link", action)
+        if r is None:
+            return
+        self.board_on.visible, self.board_make.visible = bool(r["key"]), not r["key"]
+        self.board_box.text = state.app_url("away", r["key"]) if r["key"] else ""
+        self.board_feed.text = "The same as a calendar to subscribe to: %s" % r["feed"] if r["key"] else ""
+
+    @handle("board_make", "click")
+    def board_make_click(self, **event_args):
+        self._board("create")
+
+    @handle("board_new", "click")
+    def board_new_click(self, **event_args):
+        if confirm("Screens that show the old address go blank at their next refresh.", title="Replace the address?",
+                   buttons=[("Keep it", False), ("Replace it", True)], role="app-dialog"):
+            self._board("create")
+
+    @handle("board_off", "click")
+    def board_off_click(self, **event_args):
+        self._board("off")
+
+    @handle("board_copy", "click")
+    def board_copy_click(self, **event_args):
+        state.copy(self.board_box.text, "Address copied")
 
     # ---- data
     def _load(self, month=None):

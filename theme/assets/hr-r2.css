@@ -1,0 +1,126 @@
+/* hr-r2.css: access review, imports, leave rules, chat requests, signing, dates, payroll layouts, first week, suggestion box and the
+   who's away screen (loaded last). Open lists on the page's own ground; one filled surface per page at most. */
+.r2-page h2.r2-h, .r2-page .r2-sec h2, .r2-week h2 { font: 500 clamp(1.35rem, 2.4vw, 1.75rem)/1.2 var(--font-display); margin: 0 0 12px; }
+.r2-page h3, .r2-week h3 { font: 600 1rem/1.3 var(--font-body); margin: 22px 0 6px; }
+.anvil-role-r2-h-label { font: 500 clamp(1.35rem, 2.4vw, 1.75rem)/1.2 var(--font-display); color: var(--c-ink); margin-bottom: 12px; }
+.r2-sec { margin-top: clamp(36px, 5vw, 60px); }
+.r2-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.anvil-role-r2-lead { max-width: 78ch; line-height: 1.55; margin-bottom: 14px; }
+.r2-two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 84px); align-items: start; }
+.r2-two-even { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
+.r2-two > section { display: grid; gap: 14px; justify-items: stretch; min-width: 0; }
+.r2-two > section > :is(.anvil-role-btn, .anvil-button) { justify-self: start; }
+.r2-aside p { margin: 0; line-height: 1.55; }
+.r2-aside h2.r2-h:not(:first-child) { margin-top: 18px; margin-bottom: 0; }
+.r2-aside ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.5; }
+.r2-form { display: grid; gap: 14px; }
+.r2-form > :is(.anvil-role-btn, .anvil-button) { justify-self: start; }
+.r2-ask { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; margin-bottom: 14px; }
+.r2-ask .ui-field { flex: 0 1 260px; min-width: 0; }
+.r2-form .r2-ask { margin: 0; }
+.r2-narrow { max-width: 760px; display: grid; gap: 16px; }
+.r2-narrow > :is(.anvil-role-btn, .anvil-button) { justify-self: start; }
+.r2-page .hi-back { margin-bottom: 4px; }
+.r2-inline-link { margin: 12px 0; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.r2-inline-link a { min-height: 32px; display: inline-flex; align-items: center; }
+.ui .r2-h3 { font: 600 1rem/1.3 var(--font-body); margin: 16px 0 0; }
+
+/* a line of a list */
+.r2-row { display: flex; align-items: center; gap: 10px 16px; padding: 11px 0; border-top: 1px solid var(--c-line); min-width: 0; }
+.anvil-role-r2-list > div > div:first-child .r2-row { border-top: 0; }
+.r2-txt { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.r2-txt a { color: inherit; text-decoration: none; }
+.r2-txt a[href]:hover { text-decoration: underline; }
+.r2-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.r2-row > .anvil-role-badge { flex: none; max-width: 46%; white-space: normal; }
+.anvil-role-r2-matrix .r2-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.anvil-role-r2-matrix .r2-txt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4px 28px; }
+.r2-src { flex: 0 1 200px; min-height: 32px; display: inline-flex; align-items: center; }
+.r2-match select { max-width: 260px; }
+.anvil-role-r2-ticks > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0 18px; max-height: 340px; overflow: auto; }
+.r2-tick { min-height: 40px; display: flex; align-items: center; min-width: 0; }
+.r2-switch { max-width: 78ch; font-size: 1.08rem; }
+
+/* one long text, a code to copy, a document */
+.anvil-role-r2-said { line-height: 1.6; color: var(--c-ink); overflow-wrap: anywhere; max-width: 72ch; }
+.anvil-role-r2-said .anvil-label-text { white-space: pre-wrap; }
+.anvil-role-r2-copybox { background: var(--c-surface-2); color: var(--c-ink); border-radius: var(--radius-sm); padding: 12px 14px; overflow-wrap: anywhere; user-select: all; }
+.r2-sent { display: grid; gap: 10px; justify-items: start; padding: clamp(18px, 3vw, 28px); border-radius: var(--m-sh-xl); background: var(--c-surface); box-shadow: var(--m-e1); }
+.r2-sent h2 { font: 500 1.4rem/1.2 var(--font-display); margin: 0; }
+.r2-paper { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius-sm); padding: clamp(18px, 4vw, 40px); max-height: 60vh; overflow: auto; }
+.anvil-role-r2-sha { color: var(--c-muted); font: 400 .82rem/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+
+/* payroll layout */
+.r2-topbar { margin-bottom: 20px; }
+.r2-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr) auto; gap: 12px; align-items: end; padding: 8px 0; }
+.r2-col .r2-acts { grid-column: 4; flex-wrap: nowrap; }
+.anvil-role-r2-up > button::before { transform: rotate(90deg); }
+.anvil-role-r2-cols > div > div:not(:first-child) .ui-field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.anvil-role-r2-cols > div > div:not(:first-child) .r2-col > div .ui-field > span { position: static; width: auto; height: auto; clip-path: none; }
+.anvil-role-r2-totals-in > div { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 18px 0; }
+.r2-totals .r2-row { border: 0; padding: 0; }
+.r2-totals .anvil-role-strong { font: 600 1.35rem/1.2 var(--font-display); }
+
+/* first week */
+.r2-plan { display: grid; grid-template-columns: 96px 96px minmax(0, 1fr) auto; gap: 10px; align-items: end; padding: 8px 0; }
+.r2-linkbox { display: grid; gap: 10px; justify-items: start; }
+.r2-preview { padding: clamp(18px, 3vw, 32px); border-radius: var(--m-sh-xl); background: var(--c-surface); box-shadow: var(--m-e1); min-width: 0; }
+.anvil-role-r2-week-h { font: 500 clamp(1.8rem, 4.4vw, 3.1rem)/1.1 var(--font-display); color: var(--c-ink); overflow-wrap: anywhere; }
+.r2-preview .anvil-role-r2-week-h { font-size: 1.8rem; }
+.anvil-role-r2-week-start { font-size: 1.15rem; color: var(--c-brand); font-weight: 600; margin: 10px 0 18px; }
+.r2-week h2 { margin: 36px 0 10px; }
+.r2-week-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 32px; }
+.r2-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 2px 18px; padding: 14px 0; border-top: 1px solid var(--c-line); }
+.anvil-role-r2-day-n { font: 600 1.15rem/1.3 var(--font-display); color: var(--c-ink); }
+.r2-day > :nth-child(3) { grid-column: 2; }
+.r2-thing { display: flex; gap: 14px; padding: 5px 0; }
+.anvil-role-r2-time { color: var(--c-muted); min-width: 52px; font-variant-numeric: tabular-nums; }
+.anvil-role-r2-meet > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 0 24px; }
+.r2-policy { border-top: 1px solid var(--c-line); }
+.r2-policy summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+.r2-policy[open] { padding-bottom: 14px; }
+.r2-welcome { min-height: 100vh; background: var(--c-bg); }
+.r2-welcome .ui-wrap { max-width: 860px; padding-block: clamp(32px, 7vw, 88px); }
+
+/* suggestion box */
+.anvil-role-r2-threads > div { display: grid; gap: 28px; }
+.r2-thread { display: grid; gap: 12px; border-top: 1px solid var(--c-line); padding-top: 14px; }
+.r2-say { padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: var(--c-surface-2); margin-bottom: 8px; max-width: 62ch; }
+.r2-say.hr { border-radius: 16px 4px 16px 16px; background: var(--c-brand-soft); margin-left: auto; }
+.r2-say.hr :is(.anvil-label-text, .anvil-role-fine-print, .anvil-role-r2-said) { color: var(--c-on-brand-soft); }
+.r2-write { display: grid; gap: 10px; }
+
+/* home inbox colours */
+.hr-need-ic.k-sign { background: var(--tone-1-bg); color: var(--tone-1-fg); }
+.hr-need-ic.k-date { background: var(--tone-4-bg); color: var(--tone-4-fg); }
+
+/* the wall screen */
+.aw { min-height: 100vh; background: var(--c-bg); color: var(--c-ink); }
+.aw main:not(.ui-empty) { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); grid-template-rows: 1fr auto; gap: clamp(20px, 3vw, 56px); padding: clamp(24px, 4.5vw, 88px); }
+.anvil-role-aw-date { font: 500 clamp(2rem, 4.6vw, 4.6rem)/1.05 var(--font-display); color: var(--c-ink); }
+.anvil-role-aw-line { font-size: clamp(1.1rem, 1.9vw, 2rem); color: var(--c-muted); margin: 12px 0 clamp(20px, 4vh, 56px); }
+.anvil-role-aw-names > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(200px, 21vw, 420px)), 1fr)); gap: clamp(16px, 3vh, 40px) clamp(20px, 3vw, 56px); }
+.anvil-role-aw-who { font: 600 clamp(1.6rem, 3.1vw, 3.4rem)/1.1 var(--font-display); color: var(--c-ink); overflow-wrap: anywhere; }
+.anvil-role-aw-back { font-size: clamp(1rem, 1.35vw, 1.5rem); color: var(--c-muted); margin-top: 4px; }
+.aw-next { align-self: stretch; background: var(--c-brand-soft); border-radius: var(--m-sh-xl); padding: clamp(20px, 2.6vw, 48px); }
+.anvil-role-aw-days > div { display: grid; gap: clamp(14px, 3vh, 34px); }
+.anvil-role-aw-day-n { font: 600 clamp(1.05rem, 1.5vw, 1.7rem)/1.2 var(--font-body); color: var(--c-on-brand-soft); }
+.anvil-role-aw-day-names { font-size: clamp(1rem, 1.35vw, 1.5rem); line-height: 1.4; color: var(--c-on-brand-soft); }
+.anvil-role-aw-foot { grid-column: 1 / -1; color: var(--c-muted); }
+
+@media (max-width: 860px) {
+  .r2-two, .r2-two-even, .aw main:not(.ui-empty) { grid-template-columns: minmax(0, 1fr); }
+  .aw main:not(.ui-empty) { grid-template-rows: none; }
+  .r2-col { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px 0; border-top: 1px solid var(--c-line); }
+  .r2-col .r2-acts { grid-column: 2; justify-content: flex-end; }
+  .anvil-role-r2-cols > div > div:not(:first-child) .ui-field > span { position: static; width: auto; height: auto; clip-path: none; }
+}
+@media (max-width: 560px) {
+  .r2-row { flex-wrap: wrap; }
+  .r2-txt { flex-basis: 100%; }
+  .r2-row > .anvil-role-badge { max-width: 100%; }
+  .anvil-role-r2-matrix .r2-txt { grid-template-columns: minmax(0, 1fr); }
+  .r2-ask .ui-field { flex-basis: 100%; }
+  .r2-plan { grid-template-columns: 1fr 1fr auto; }
+  .r2-plan > label:nth-of-type(3) { grid-column: 1 / 3; grid-row: 2; }
+}

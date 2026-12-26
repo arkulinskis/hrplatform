@@ -23,7 +23,14 @@ class Person(PersonTemplate):
         for panel in (self.files_panel, self.assets_panel):
             panel.add_event_handler("x-changed", self._reload)
         self.line_panel.add_event_handler("x-cancel", self._cancel_planned)
+        self.signed_panel.add_event_handler("x-act", self._signed_copy)
         self._reload()
+
+    def _signed_copy(self, item, **event_args):
+        import anvil.media
+        m = anvil.server.call("sign_copy", item["id"])
+        if m is not None:
+            anvil.media.download(m)
 
     def _reload(self, **event_args):
         r = anvil.server.call("get_person", self._id)
@@ -228,6 +235,16 @@ class Person(PersonTemplate):
         self.docs_box.visible = priv
         self.files_panel.items = p["files"]
         self.no_files.visible = not p["files"]
+        self.signed_part.visible = bool(p.get("signed"))
+        self.signed_panel.items = [{"id": x["id"], "title": x["title"], "sub": "Signed %s as %s" % (state.when(x["signed"]), x["typed"]), "acts": [("copy", "Signed copy")]} for x in p.get("signed") or []]
+        above = p["can_admin"] or (p["can_team"] and not p["is_me"])
+        self.dates_part.visible = above and not p["is_me"]
+        self.dates_panel.items = [{"title": x["label"], "sub": state.fmt_date(x["due"]), "badge": "Past" if x["in"] < 0 else "Soon" if x["soon"] else "",
+                                   "tone": "bad" if x["in"] < 0 else "warn"} for x in p.get("dates") or []]
+        self.no_dates.visible = not p.get("dates")
+        month_ago = (datetime.date.today() - datetime.timedelta(days=31)).isoformat()
+        self.week_line.visible = bool(p.get("start_date")) and p["start_date"] > month_ago
+        state.set_attr(self.week_link, "href", router.href("firstweek", p["id"]))
         self.assets_panel.items = [dict(a, can_edit=p["can_admin"]) for a in p["assets"]]
         self.no_assets.visible = not p["assets"]
         self.asset_button.visible = p["can_admin"]

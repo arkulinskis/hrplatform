@@ -9,7 +9,7 @@ class RequestTimeOff(RequestTimeOffTemplate):
     """Ask for time off. types and balances come from timeoff_overview; HR also picks who it's for (then the leave is
     approved straight away). Closes with the new request dict, or None."""
 
-    def __init__(self, types=None, balances=None, **properties):
+    def __init__(self, types=None, balances=None, prefill=None, **properties):
         self._types: list = list(types or [])
         self._balances: dict = {}
         for b in balances or []:
@@ -28,6 +28,12 @@ class RequestTimeOff(RequestTimeOffTemplate):
             self.person_drop.items = [("Me", mine)] + [(p["name"], p["id"]) for p in people if p["id"] != mine]
             self.person_drop.selected_value = mine
         self._fill_types()
+        if prefill:   # from #ask: only what the text said clearly
+            if prefill.get("type_id"):
+                self.type_drop.selected_value = prefill["type_id"]
+            self.start_box.text, self.end_box.text = prefill.get("start") or "", prefill.get("end") or ""
+            self.part_drop.selected_value = prefill.get("part") or ""
+            self._update_count()
 
     def _for_me(self):
         return not state.is_hr() or self.person_drop.selected_value in (None, state.emp_id())
