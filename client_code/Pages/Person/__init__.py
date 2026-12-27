@@ -179,7 +179,7 @@ class Person(PersonTemplate):
 
     def _timeline(self, p):
         """Job, pay and status changes by the day they took effect, newest first."""
-        days: dict = {}
+        days = {}
         for h in p["history"]:
             if h["kind"] in ("job", "pay", "status") and h["effective"]:
                 old, new = h["old"] or "", h["new"] or ""
